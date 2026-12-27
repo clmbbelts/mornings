@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Morning mobility</title>
+<meta name="claude:search" content="A guided morning mobility and stretching timer. An animated stick figure shows each move while a countdown runs and a sun rises behind it. Pick a five or nine minute routine, press start and follow along. Calm, minimal Nordic look, made for a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mornings">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#dfe5e1" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1c2a2e" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#dfe5e1,#1c2a2e);--glow:light-dark(#f6e3cd,#3a3f42);--floor:light-dark(#fff,#121a1d);
+--ink:light-dark(#1f2a2d,#f1efe9);--mute:light-dark(#5d6a6c,#a3b0b1);--line:light-dark(#e3e6e3,#2a363a);
+--far:light-dark(#8d9a9a,#75868a);--sun:light-dark(#f4b98a,#d98a5b);--mat:light-dark(#c3cec8,#33474a);
+--hot:light-dark(#c4472f,#ef8064);--btn:light-dark(#1f2a2d,#f1efe9);--btnink:light-dark(#fff,#16201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--floor);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+h1,h2,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.02em;line-height:1.08}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;position:relative}
+#stage{flex:1 1 0;min-height:200px;position:relative;background:linear-gradient(var(--sky),var(--glow));overflow:hidden}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 0;display:flex;justify-content:space-between;align-items:center;z-index:1}
+#top button{height:44px;min-width:44px;font-size:16px;font-weight:500}
+#side{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:15px;font-weight:600;color:var(--ink)}
+#panel{flex:none;padding:22px 24px calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--floor)}
+.view{display:none}[data-v=home] .home,[data-v=run] .run,[data-v=done] .done{display:block}
+[data-v=home] #top,[data-v=done] #top,[data-v=home] #side,[data-v=done] #side{visibility:hidden}
+h1{font-size:34px}.sub{color:var(--mute);margin-top:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:14px;padding:4px;margin:18px 0 12px}
+.seg button{height:44px;border-radius:11px;font-weight:500;color:var(--mute)}
+.seg [aria-pressed=true]{background:var(--floor);color:var(--ink)}
+.go{display:block;width:100%;height:58px;border-radius:18px;background:var(--btn);color:var(--btnink);font-size:19px;font-weight:600}
+.link{display:block;margin:8px auto 0;height:44px;padding:0 16px;color:var(--mute);font-size:16px;font-weight:500}
+.run .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+#name{font-size:28px;min-height:61px}
+#time{font-size:58px;line-height:.95;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;flex:none}
+#cue{min-height:74px;margin-top:6px}#easy{color:var(--mute);font-size:15px;min-height:44px;margin-top:4px}
+#bars{display:flex;gap:4px;margin:14px 0 16px}#bars i{height:4px;border-radius:2px;background:var(--line);overflow:hidden;flex:1}
+#bars b{display:block;height:100%;width:0;background:var(--hot)}
+.ctl{display:grid;grid-template-columns:58px 1fr 58px;gap:12px}.ctl .sq{height:58px;border-radius:18px;background:var(--line);display:grid;place-items:center}
+.sq svg{width:24px;height:24px;fill:currentColor}
+.dots{display:grid;grid-template-columns:repeat(21,1fr);gap:4px;margin:18px 0 20px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line)}.dots .on{background:var(--hot)}
+#list{position:absolute;inset:0;background:var(--floor);z-index:3;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px calc(env(safe-area-inset-bottom,0px) + 28px)}
+#list[hidden]{display:none}#list header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#list h2{font-size:26px}#list header button{height:44px;padding-left:16px;font-weight:600}
+#list li{list-style:none;border-top:1px solid var(--line);padding:14px 0}#list ul{margin:0 0 20px;padding:0}
+#list li b{font-weight:600;display:flex;justify-content:space-between;gap:12px}#list li span{color:var(--mute);font-weight:400;flex:none}
+#list li p{font-size:15px;margin-top:3px;color:var(--mute)}.note{font-size:15px;color:var(--mute)}
+@media(max-height:700px){#panel{padding-top:16px}h1{font-size:29px}#name{font-size:24px;min-height:52px}#time{font-size:48px}.seg{margin:12px 0 10px}#cue{font-size:16px;min-height:70px}#bars{margin:8px 0 12px}}
+</style></head><body>
+<div id="app" data-v="home">
+<div id="stage">
+<div id="top"><button id="quit">End</button><button id="snd" aria-pressed="true">Sound on</button></div>
+<svg id="svg" aria-hidden="true"><circle id="sun"/><path id="mat"/><g id="fig"></g></svg>
+<div id="side"></div></div>
+<div id="panel">
+<section class="view home"><h1>Morning mobility</h1><p class="sub" id="days"></p>
+<div class="seg" role="group" aria-label="Length"><button id="len5" data-len="short"></button><button id="len9" data-len="full"></button></div>
+<button class="go" id="start">Start</button><button class="link" id="see">See the moves</button></section>
+<section class="view run"><div class="row"><h2 id="name" aria-live="polite"></h2><div id="time" role="timer"></div></div>
+<p id="cue"></p><p id="easy"></p><div id="bars"></div>
+<div class="ctl"><button class="sq" id="prev" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button>
+<button class="go" id="pause">Pause</button>
+<button class="sq" id="next" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5l9.5 7L5 19z"/></svg></button></div></section>
+<section class="view done"><h1>Done for today</h1><p class="sub" id="dsub"></p><div class="dots" id="dots"></div>
+<button class="go" id="again">Finish</button></section>
+</div>
+<div id="list" hidden><header><h2>The moves</h2><button id="close">Close</button></header><ul id="moves"></ul>
+<p class="note">Move slowly and stay well inside what feels comfortable, especially in the first minutes after waking. A stretch is fine. Sharp pain, tingling or dizziness means stop. If you have an injury, check with a physio first.</p></div>
+</div>
+<script src="moves.js"></script><script src="app.js"></script>
+</body></html>

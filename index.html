@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Morning mobility</title>
-<meta name="claude:search" content="A guided morning mobility and stretching timer. An animated stick figure shows each move while a countdown runs and a sun rises behind it. Pick a five, ten or fifteen minute routine, or a short one for the lower back, press start and follow along. Calm, minimal Nordic look, made for a phone.">
+<meta name="claude:search" content="A guided morning mobility and stretching timer. An animated stick figure shows each move while a countdown runs and a sun rises behind it. Pick a five, ten or fifteen minute routine, or a short one for the lower back or for back and hips, press start and follow along. Calm, minimal Nordic look, made for a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mornings">
@@ -31,9 +31,9 @@ h1,h2,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.02em;line-height:1.08}
 .view{display:none}[data-v=home] .home,[data-v=run] .run,[data-v=done] .done{display:block}
 [data-v=home] #top,[data-v=done] #top,[data-v=home] #side,[data-v=done] #side{visibility:hidden}
 h1{font-size:34px}.sub{color:var(--mute);margin-top:6px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--line);border-radius:14px;padding:4px;margin:18px 0 12px}
-.seg button{height:44px;border-radius:11px;font-weight:500;color:var(--mute)}
-.seg [aria-pressed=true]{background:var(--floor);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--line);border-radius:14px;padding:4px;margin:18px 0 12px}
+.seg button{grid-column:span 2;height:44px;border-radius:11px;font-weight:500;color:var(--mute)}
+.seg button:nth-child(n+4){grid-column:span 3}.seg [aria-pressed=true]{background:var(--floor);color:var(--ink)}
 .go{display:block;width:100%;height:58px;border-radius:18px;background:var(--btn);color:var(--btnink);font-size:19px;font-weight:600}
 .link{display:block;margin:8px auto 0;height:44px;padding:0 16px;color:var(--mute);font-size:16px;font-weight:500}
 .run .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
@@ -60,7 +60,7 @@ h1{font-size:34px}.sub{color:var(--mute);margin-top:6px}
 <div id="side"></div></div>
 <div id="panel">
 <section class="view home"><h1>Morning mobility</h1><p class="sub" id="days"></p>
-<div class="seg" role="group" aria-label="Length"><button id="len5" data-len="5"></button><button id="len10" data-len="10"></button><button id="len15" data-len="15"></button><button id="lenback" data-len="back"></button></div>
+<div class="seg" role="group" aria-label="Length"><button id="len5" data-len="5"></button><button id="len10" data-len="10"></button><button id="len15" data-len="15"></button><button id="lenback" data-len="back"></button><button id="lenhips" data-len="hips"></button></div>
 <button class="go" id="start">Start</button><button class="link" id="see">See the moves</button></section>
 <section class="view run"><div class="row"><h2 id="name" aria-live="polite"></h2><div id="time" role="timer"></div></div>
 <p id="cue"></p><p id="easy"></p><div id="bars"></div>

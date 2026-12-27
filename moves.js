@@ -11,6 +11,9 @@ const BACK={p:[0,.1,0],c:[-.52,.08,0],h:[-1,.12,0],hl:[.0,.04,-.27],hr:[.0,.04,.
 const SQUAT={p:[-.2,.25,0],t:[.68,.73,0],h:[.6,.7,0],hl:[.1,.13,-.2],hr:[.45,.2,.25],fl:[0,.06,-.27],fr:[0,.06,.27],tl:[.13,-.04,-.08],tr:[.13,-.04,.08],kl:[.5,1,-.8],kr:[.5,1,.8],el:[0,0,-1],er:[0,0,1]};
 const PRONE={p:[0,.1,0],t:[1,.04,0],h:[1,.1,0],hl:[.4,.04,-.25],hr:[.4,.04,.25],fl:[-.87,.05,-.09],fr:[-.87,.05,.09],tl:[-.15,-.02,0],tr:[-.15,-.02,0],kl:[0,-1,0],kr:[0,-1,0],el:[-1,1,-.3],er:[-1,1,.3]};
 const REST={...PRONE,h:[1,0,0],p:[0,.11,0],t:[1,.02,0],hl:[.75,.04,-.05],hr:[.75,.04,.05],el:[0,0,-1],er:[0,0,1]};
+const SEAT={p:[-.08,.13,0],t:[-.5,.87,0],h:[-.1,1,0],hl:[-.5,.04,-.22],hr:[-.5,.04,.22],fl:[.3,.06,-.13],fr:[.3,.06,.13],kl:[0,1,0],kr:[0,1,0],el:[-1,0,-.3],er:[-1,0,.3]};
+const LOW={...SQUAT,t:[.8,.6,0],h:[.8,.5,0],hl:[.42,.05,-.12],hr:[.42,.05,.12]};
+const STRAD={p:[0,.1,0],t:[.89,.45,0],h:[1,.1,0],hl:[.5,.04,-.66],hr:[.5,.04,.66],fl:[.62,.06,-.67],fr:[.62,.06,.67],tl:[.03,.14,-.04],tr:[.03,.14,.04],kl:[0,1,0],kr:[0,1,0],el:[-1,.3,0],er:[-1,.3,0]};
 const WIDE={p:[-.1,.84,0],t:[.5,-.86,0],h:[.4,-.9,0],hl:[.5,.04,-.17],hr:[.5,.04,.17],fl:[0,.06,-.42],fr:[0,.06,.42],kl:[1,0,-.3],kr:[1,0,.3],el:[-1,0,-.4],er:[-1,0,.4]};
 const k=(base,o,d=1.6,w=.6)=>({...base,...o,d,w});
 
@@ -102,6 +105,28 @@ const MOVES=[
  cue:'Feet wide, knees soft. Fold from your hips and walk your hands from foot to foot.',easy:'Easier: bend your knees more, or rest your hands on a chair.',
  keys:[k(WIDE,{},1.6,.6),k(WIDE,{t:[.42,-.8,.4],h:[.3,-.85,.35],hl:[.3,.05,.26],hr:[.2,.05,.52]},1.5,1.3),
   k(WIDE,{},1.5,.2),k(WIDE,{t:[.42,-.8,-.4],h:[.3,-.85,-.35],hl:[.2,.05,-.52],hr:[.3,.05,-.26]},1.5,1.3)]},
+{id:'table',name:'Table top lifts',secs:40,cam:[-20,12],feel:'glute',
+ cue:'Sit with your hands behind you and feet flat. Push your hips up level, then lower.',easy:'Easier: lift only halfway. Wrists sore? Turn your fingers outwards.',
+ keys:[k(SEAT,{fl:[.42,.06,-.13],fr:[.42,.06,.13]},1.3,.2),k(SEAT,{p:[.06,.48,0],t:[-1,.17,0],h:[-.6,.8,0],fl:[.42,.06,-.13],fr:[.42,.06,.13],kl:[.6,1,0],kr:[.6,1,0]},1.3,.8)]},
+{id:'hiplift',name:'Hip lifts',secs:40,cam:[-20,12],feel:'quad',
+ cue:'Hands behind you. Roll onto your toes, let your knees glide forward and lift your hips.',easy:'Knees unhappy? Keep your feet flat and do table top lifts instead.',
+ keys:[k(SEAT,{fl:[.22,.06,-.12],fr:[.22,.06,.12]},1.4,.2),k(SEAT,{p:[.24,.3,0],t:[-.9,.44,0],h:[-.3,.95,0],fl:[.17,.15,-.12],fr:[.17,.15,.12],tl:[.09,-.12,0],tr:[.09,-.12,0],kl:[1,-.4,0],kr:[1,-.4,0]},1.4,.6)]},
+{id:'pulses',name:'Wide fold pulses',secs:40,cam:[-56,10],feel:'ham',
+ cue:'Feet wide, knees soft. Fold forward, hold your forearms and pulse gently down and up.',easy:'Easier: bend your knees more and make the pulses tiny.',
+ keys:[k(WIDE,{t:[.72,-.7,0],hl:[.52,.24,.08],hr:[.52,.26,-.08],el:[0,-.2,-1],er:[0,-.2,1]},.9,.1),k(WIDE,{t:[.38,-.92,0],hl:[.32,.12,.08],hr:[.32,.14,-.08],el:[0,-.2,-1],er:[0,-.2,1]},.9,.3)]},
+{id:'elbows',name:'Squat elbow drops',secs:40,cam:[-66,8],feel:'spine',
+ cue:'Sit low, hands behind your head. Drop one elbow towards the floor, then the other.',easy:'Easier: sit on a low stool. Do not pull on your head.',
+ keys:[1,0,-1,0].map(d=>k(SQUAT,{hl:[.17,.82,-.07],hr:[.17,.82,.07],h:[.5,.8,.12*d],t:[.68,.73,.1*d],sx:[0,-.75*d,1],el:[0,d,-1],er:[0,-d,1]},d?1:.8,d?.5:0))},
+{id:'reachups',name:'Squat reach-ups',secs:40,cam:[-66,8],feel:'spine',
+ cue:'Sit low, hands on the floor. Reach one arm to the ceiling, look up at it, then switch.',easy:'Easier: put your heels on a folded towel, or lean one hand on a low stool.',
+ keys:[k(LOW,{},.9,.1),k(LOW,{sx:[0,.3,.95],hr:[.42,.5,.52],h:[.7,.6,.3]},.7,0),k(LOW,{sx:[0,.75,.66],hr:[.2,1.22,.24],h:[.4,.7,.55],er:[-1,0,0]},.9,.7),k(LOW,{sx:[0,.3,.95],hr:[.42,.5,.52],h:[.7,.6,.3]},.8,0),
+  k(LOW,{},.7,.1),k(LOW,{sx:[0,-.3,.95],hl:[.42,.5,-.52],h:[.7,.6,-.3]},.7,0),k(LOW,{sx:[0,-.75,.66],hl:[.2,1.22,-.24],h:[.4,.7,-.55],el:[-1,0,0]},.9,.7),k(LOW,{sx:[0,-.3,.95],hl:[.42,.5,-.52],h:[.7,.6,-.3]},.8,0)]},
+{id:'leglift',name:'Seated leg lifts',secs:50,sides:1,near:'r',cam:[-36,18],feel:'quad',
+ cue:'Sit tall, one leg folded in, the other straight. Lift the straight leg a little, then lower.',easy:'Easier: lean back on your hands, or just tighten the thigh without lifting.',
+ keys:[0,1].map(u=>k(SEAT,{p:[0,.1,0],t:[-.1,.99,0],h:[.05,1,0],hl:[.27,.46,-.02],hr:[.27,.46,.02],el:[0,-.1,-1],er:[0,-.1,1],fl:[.3,.06,.02],tl:[.06,0,.13],kl:[.2,.1,-1],fr:[u?.83:.86,u?.32:.06,.2],tr:[.03,.15,0]},1.1,u?.7:.2))},
+{id:'straddle',name:'Straddle shoulder rolls',secs:40,cam:[-52,30],feel:'spine',
+ cue:'Sit with your legs wide and lean forward, arms out. Roll one shoulder down, then the other.',easy:'Easier: sit on a cushion, bend your knees and stay higher up.',
+ keys:[1,0,-1,0].map(d=>k(STRAD,d?{t:[.89,.42,.14*d],sx:[0,-.5*d,.87],hl:[.5,.04,d>0?-.5:-.7],hr:[.5,.04,d>0?.7:.5],h:[1,.05,-.2*d]}:{},1,d?.4:0))},
 {id:'breathe',name:'Tall breaths',secs:30,cam:[-78,6],feel:'chest',rel:true,
  cue:'Breathe in and sweep your arms up. Breathe out and let them float down.',easy:'Four slow breaths and you are ready for the day.',
  keys:[k(STAND,{},1.5,.6),k(STAND,{hl:[.04,.02,-.56],hr:[.04,.02,.56]},1.5,0),
@@ -113,7 +138,8 @@ const LISTS={
  5:'cat lunge knees bridge ham four',
  10:'cat dog lunge knees bridge ham:60 four:60 twist quad circles breathe',
  15:'reach cat wrist thread dog dogtwist lunge cobra knees bridge ham:60 four:60 twist:60 quad circles wide breathe',
- back:'cat wipers rolls scorpion slides knees twist'};
+ back:'cat wipers rolls scorpion slides knees twist',
+ hips:'cat:30 table hiplift pulses elbows reachups leglift straddle'};
 for(const n in LISTS)LISTS[n]=LISTS[n].split(' ').map(x=>{const[id,secs]=x.split(':'),m=MOVES.find(m=>m.id===id);return secs?{...m,secs:+secs}:m});
 
 // ---------- skeleton ----------

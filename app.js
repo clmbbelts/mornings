@@ -2,8 +2,8 @@
 const $=i=>document.getElementById(i),app=$('app'),NS='http://www.w3.org/2000/svg';
 const GAP=8; // seconds to get into place before each move
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('mm.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch{}}};
-let len=store.get('len','full'),voice=store.get('voice',true),days=store.get('days',[]);
-const routine=n=>MOVES.filter(m=>n==='full'||m.short),total=n=>routine(n).reduce((s,m)=>s+m.secs+GAP,0);
+let len=store.get('length',store.get('len')==='short'?'5':'10'),voice=store.get('voice',true),days=store.get('days',[]);
+const routine=n=>LISTS[n],total=n=>routine(n).reduce((s,m)=>s+m.secs+GAP,0);
 const minutes=n=>Math.round(total(n)/60),today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 
 // ---------- drawing ----------
@@ -34,7 +34,7 @@ function draw(m,t,flip,sun){
   const hq=to(s.head);head.setAttribute('cx',hq[0]);head.setAttribute('cy',hq[1]);head.setAttribute('r',.1*sc);
   // the part you should feel, in red
   const n=near,F={side:()=>line(mix(s.mid,s.p,.35),mix(s.mid,s.neck,.45)),spine:()=>line(mix(s.mid,s.p,.3),s.mid,mix(s.mid,s.neck,.4)),wrist:()=>line(mix(s['h'+n],s['e'+n],.35),s['h'+n]),
-    calf:()=>line(mix(s['k'+n],s['f'+n],.2),mix(s['k'+n],s['f'+n],.75)),hip:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.38)),quad:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),
+    calf:()=>line(mix(s['k'+n],s['f'+n],.2),mix(s['k'+n],s['f'+n],.75)),hip:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.38)),ham:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),
     glute:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.3)),chest:()=>line(mix(s.neck,s.p,.12),mix(s.neck,s.p,.5))};
   set('hotspot',F[m.feel]());fig.append(['side','spine','chest'].includes(m.feel)?parts.armB:parts.hotspot);
   if(['side','spine','chest'].includes(m.feel))fig.insertBefore(parts.hotspot,parts.legB);
@@ -75,7 +75,7 @@ function finish(){setOn(false);bell(523,.14);bell(659,.14,.18);bell(784,.14,.36)
   const n=days.length,r=(n-1)%21+1;$('dsub').textContent=n===1?'Your first morning. The reel asks for 21.':n<21?`Morning ${n} of 21.`:n===21?'21 mornings. How does your body feel?':`${n} mornings so far.`;
   $('dots').innerHTML=Array.from({length:21},(_,q)=>`<i class="${q<r?'on':''}"></i>`).join('');app.dataset.v='done'}
 function show(){const n=days.length;$('days').textContent=days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
-  for(const b of document.querySelectorAll('[data-len]')){b.textContent=`${minutes(b.dataset.len)} minutes`;b.setAttribute('aria-pressed',b.dataset.len===len)}
+  for(const b of document.querySelectorAll('[data-len]')){b.textContent=`${minutes(b.dataset.len)} min`;b.setAttribute('aria-pressed',b.dataset.len===len)}
   $('snd').textContent=voice?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',voice);
   $('moves').innerHTML=routine(len).map(m=>`<li><b>${m.name}<span>${m.sides?`${m.secs/2} s each side`:`${m.secs} s`}</span></b><p>${m.cue}</p><p>${m.easy}</p></li>`).join('')}
 
@@ -83,7 +83,7 @@ $('start').onclick=begin;$('again').onclick=home;$('quit').onclick=home;$('pause
 $('next').onclick=()=>{wake();i+1<list.length?enter(i+1):finish()};$('prev').onclick=()=>{wake();enter(phase==='move'&&cur().secs-left>3?i:Math.max(0,i-1))};
 $('snd').onclick=()=>{voice=!voice;store.set('voice',voice);if(!voice)try{speechSynthesis.cancel()}catch{}show()};
 $('see').onclick=()=>$('list').hidden=false;$('close').onclick=()=>$('list').hidden=true;
-for(const b of document.querySelectorAll('[data-len]'))b.onclick=()=>{len=b.dataset.len;store.set('len',len);show()};
+for(const b of document.querySelectorAll('[data-len]'))b.onclick=()=>{len=b.dataset.len;store.set('length',len);show()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)setOn(false)}); // leaving the app pauses it
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -94,5 +94,8 @@ function frame(now){const dt=Math.min(1,(now-last)/1000);last=now;const v=app.da
   requestAnimationFrame(frame)}
 show();requestAnimationFrame(frame);
 // offline copy, when the app is served from its own address
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))try{{
+  // a new version takes over by itself, but never in the middle of a routine
+  const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&app.dataset.v==='home')location.reload()});
+  navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch{}
 }

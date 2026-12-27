@@ -9,12 +9,14 @@ const DOG={p:[-.05,.86,0],t:[.63,-.78,0],h:[.55,-.83,0],hl:[.66,.04,-.17],hr:[.6
 const LUNGE={p:[-.03,.39,0],t:[.9,.42,0],h:[.9,.35,0],hl:[.42,.04,-.16],hr:[.42,.04,.3],fr:[.4,.06,.12],fl:[-.74,.05,-.1],tl:[-.14,-.03,0],kl:[0,-1,0],kr:[.6,1,0],el:[-1,0,-.3],er:[-1,0,.3]};
 const SIT={p:[0,.1,0],t:[-.5,.87,0],h:[-.15,1,0],hl:[-.44,.04,-.24],hr:[-.44,.04,.24],fl:[.42,.05,-.27],fr:[.42,.05,.27],kl:[0,1,0],kr:[0,1,0],el:[-1,0,-.3],er:[-1,0,.3]};
 const BACK={p:[0,.1,0],c:[-.52,.08,0],h:[-1,.12,0],hl:[.0,.04,-.27],hr:[.0,.04,.27],fl:[.36,.05,-.12],fr:[.36,.05,.12],kl:[0,1,0],kr:[0,1,0],el:[0,0,-1],er:[0,0,1]};
-const HEEL={p:[-.3,.18,0],t:[-.68,.73,0],h:[-.3,.95,0],hl:[-.78,.04,-.22],hr:[-.78,.04,.22],fl:[-.33,.05,-.11],fr:[-.33,.05,.11],tl:[-.14,-.03,0],tr:[-.14,-.03,0],kl:[1,0,-.15],kr:[1,0,.15],el:[-1,0,-.3],er:[-1,0,.3]};
-const SQUAT={p:[-.17,.22,0],t:[.55,.84,0],h:[.25,1,0],hl:[.63,.64,-.12],hr:[.63,.64,.12],fl:[0,.06,-.2],fr:[0,.06,.2],tl:[.14,-.04,-.07],tr:[.14,-.04,.07],kl:[1,1,-.35],kr:[1,1,.35],el:[0,-1,-.7],er:[0,-1,.7]};
+const SQUAT={p:[-.2,.25,0],t:[.68,.73,0],h:[.6,.7,0],hl:[.1,.13,-.2],hr:[.45,.2,.25],fl:[0,.06,-.27],fr:[0,.06,.27],tl:[.13,-.04,-.08],tr:[.13,-.04,.08],kl:[.5,1,-.8],kr:[.5,1,.8],el:[0,0,-1],er:[0,0,1]};
+const PRONE={p:[0,.1,0],t:[1,.04,0],h:[1,.1,0],hl:[.4,.04,-.25],hr:[.4,.04,.25],fl:[-.87,.05,-.09],fr:[-.87,.05,.09],tl:[-.15,-.02,0],tr:[-.15,-.02,0],kl:[0,-1,0],kr:[0,-1,0],el:[-1,1,-.3],er:[-1,1,.3]};
+const OVER={p:[-.27,.61,0],c:[-.3,.1,0],b:[.07,0,0],h:[-1,.05,0],hl:[.24,.04,-.26],hr:[.24,.04,.26],fl:[-.95,.14,-.08],fr:[-.95,.14,.08],tl:[.03,-.12,0],tr:[.03,-.12,0],kl:[.6,-.8,0],kr:[.6,-.8,0],el:[0,0,-1],er:[0,0,1]};
+const WIDE={p:[-.1,.84,0],t:[.5,-.86,0],h:[.4,-.9,0],hl:[.5,.04,-.17],hr:[.5,.04,.17],fl:[0,.06,-.42],fr:[0,.06,.42],kl:[1,0,-.3],kr:[1,0,.3],el:[-1,0,-.4],er:[-1,0,.4]};
 const k=(base,o,d=1.6,w=.6)=>({...base,...o,d,w});
 
 const MOVES=[
-{id:'reach',name:'Side reach',secs:40,cam:[-78,6],feel:'side',rel:true,
+{id:'reach',name:'Side reach',secs:30,cam:[-78,6],feel:'side',rel:true,
  cue:'Reach one arm up and over. Grow long through your side, then switch.',easy:'Easier: keep the reach small and breathe out as you lean.',
  keys:[k(STAND,{},1.4,.1),
   k(STAND,{hr:[.05,.12,.54],t:[0,1,-.05]},1,0),
@@ -24,13 +26,13 @@ const MOVES=[
   k(STAND,{hl:[.05,.12,-.54],t:[0,1,.05]},1,0),
   k(STAND,{p:[0,.92,-.04],t:[0,1,.36],h:[0,1,.36],hl:[.02,.53,.21],b:[0,0,-.05]},1.2,1.6),
   k(STAND,{hl:[.05,.12,-.54],t:[0,1,.05]},1.2,0)]},
-{id:'cat',name:'Cat and cow',secs:45,short:1,cam:[-14,12],feel:'spine',
+{id:'cat',name:'Cat and cow',secs:45,cam:[-14,12],feel:'spine',
  cue:'Round your back as you breathe out. Let it sink as you breathe in.',easy:'Go gently: your spine is stiffest just after waking.',
  keys:[k(QUAD,{b:[0,-.07,0],h:[.75,.65,0],t:[1,.21,0]},2.4,.7),k(QUAD,{b:[0,.12,0],h:[.6,-.8,0],t:[1,.2,0]},2.4,.7)]},
 {id:'wrist',name:'Wrist rocks',secs:30,cam:[-22,12],feel:'wrist',
  cue:'Palms flat, fingers forward. Rock your shoulders past your hands and back.',easy:'Easier: put less weight on your hands.',
  keys:[k(QUAD,{p:[-.35,.48,0],t:[1,.2,0]},1.5,.3),k(QUAD,{p:[-.14,.475,0],t:[1,.2,0]},1.5,.5)]},
-{id:'thread',name:'Thread and open',secs:60,short:1,sides:1,cam:[-52,14],feel:'spine',
+{id:'thread',name:'Thread and open',secs:50,sides:1,cam:[-52,14],feel:'spine',
  cue:'Slide one arm under your chest, then open it to the ceiling. Eyes follow the hand.',easy:'Easier: bring the hand to your ribs and open the elbow.',
  keys:[k(QUAD,{t:[1,-.12,0],sx:[0,-.6,-.8],hr:[.3,.07,-.5],h:[.8,-.35,-.35],er:[0,0,1]},1.7,.8),
   k(QUAD,{sx:[0,.2,1],hr:[.32,.42,.66],h:[.9,0,.3],er:[0,0,1]},1,0),
@@ -39,30 +41,65 @@ const MOVES=[
 {id:'dog',name:'Down dog pedals',secs:40,cam:[-12,10],feel:'calf',
  cue:'Hips high, long back. Press one heel down, bend the other knee, and swap.',easy:'Easier: keep both knees bent. A long back matters more than straight legs.',
  keys:[k(DOG,{fr:[-.36,.18,.1],tr:[.08,-.16,0]},1.3,.6),k(DOG,{fl:[-.36,.18,-.1],tl:[.08,-.16,0]},1.3,.6)]},
-{id:'lunge',name:'Lunge and open',secs:60,short:1,sides:1,cam:[-24,12],feel:'hip',
+{id:'lunge',name:'Lunge and open',secs:50,sides:1,cam:[-24,12],feel:'hip',
  cue:'Front foot flat, back knee down. Sink your hips, then open your chest towards the front leg.',easy:'Easier: rest the lower hand on a book or a yoga block.',
  keys:[k(LUNGE,{},1.5,.7),
   k(LUNGE,{sx:[0,.25,1],hr:[.5,.55,.68],h:[.9,.2,.3]},1,0),
   k(LUNGE,{sx:[0,.8,.6],hr:[.4,1.27,.32],h:[.6,.45,.6],er:[-1,0,0]},1.1,1.6),
   k(LUNGE,{sx:[0,.25,1],hr:[.5,.55,.68],h:[.9,.2,.3]},1,0)]},
-{id:'hips',name:'Hip switches',secs:45,short:1,cam:[-58,20],feel:'hip',
+{id:'hips',name:'Hip switches',secs:45,cam:[-58,20],feel:'hip',
  cue:'Sit with your feet wide and lean on your hands. Let both knees fall to one side, then the other.',easy:'Easier: lean back more and only go as low as is comfortable.',
  keys:[k(SIT,{kl:[0,.12,1],kr:[0,.12,1],h:[-.1,1,.12]},1.2,.9),k(SIT,{kl:[0,1,.0],kr:[0,1,.0]},1,0),
   k(SIT,{kl:[0,.12,-1],kr:[0,.12,-1],h:[-.1,1,-.12]},1.2,.9),k(SIT,{kl:[0,1,.0],kr:[0,1,.0]},1,0)]},
-{id:'lean',name:'Kneeling lean back',secs:40,cam:[-16,12],feel:'quad',
- cue:'Sit on your heels, hands behind you. Squeeze your glutes and lift your hips.',easy:'Knees unhappy? Put a pillow under your hips, or skip this one.',
- keys:[k(HEEL,{},1.8,.8),k(HEEL,{p:[-.17,.4,0],t:[-.95,.32,0],b:[.0,.05,0],h:[-.75,.65,0]},1.8,2)]},
 {id:'bridge',name:'Glute bridge',secs:40,cam:[-16,12],feel:'glute',
  cue:'Press through your heels and lift your hips. Hold for a breath, then lower slowly.',easy:'Easier: lift only halfway. You should feel your glutes, not your lower back.',
  keys:[k(BACK,{},1.8,.5),k(BACK,{p:[-.05,.34,0],c:[-.51,.09,0]},1.6,1.6)]},
-{id:'squat',name:'Deep squat',secs:45,short:1,cam:[-22,10],feel:'hip',
- cue:'Sit low with your heels down and arms forward. Rise a little, then sink back in.',easy:'Easier: heels on a folded towel, or hold on to a door frame.',
- keys:[k(SQUAT,{},1.6,1.8),k(SQUAT,{p:[-.24,.4,0],t:[.68,.73,0],hl:[.66,.8,-.12],hr:[.66,.8,.12]},1.5,.2)]},
+{id:'dogtwist',name:'Down dog leg twist',secs:50,sides:1,cam:[-28,8],feel:'hip',
+ cue:'From down dog, lift one leg high. Bend the knee and let your hip roll open.',easy:'Easier: keep the lift low and the standing knee bent.',
+ keys:[k(DOG,{fr:[-.42,.1,.1]},1.4,.3),k(DOG,{fr:[-.72,1.3,.1],tr:[-.12,.1,0]},1.5,.5),
+  k(DOG,{p:[-.05,.87,-.03],hx:[0,.7,.7],fr:[-.42,1.02,-.24],tr:[-.08,-.08,-.1],kr:[-.35,1,.3],sx:[0,.15,1]},1.5,1.8),k(DOG,{fr:[-.72,1.3,.1],tr:[-.12,.1,0]},1.3,.1)]},
+{id:'cobra',name:'Cobra',secs:40,cam:[-14,12],feel:'spine',
+ cue:'Lie on your front, hands by your ribs. Peel your chest up, then lower slowly.',easy:'Easier: stay on your forearms. Lift with your back more than your arms.',
+ keys:[k(PRONE,{},1.8,.5),k(PRONE,{t:[.84,.54,0],b:[.03,-.06,0],h:[.6,.8,0]},2,1.6)]},
+{id:'four',name:'Figure four',secs:50,sides:1,cam:[-38,16],feel:'glute',
+ cue:'On your back, rest one ankle over the other knee. Hold that thigh and draw it in.',easy:'Easier: leave the lower foot on the floor.',
+ keys:[k(BACK,{hl:[-.02,.3,-.2],hr:[-.02,.3,.02],fr:[.2,.5,-.06],tr:[.02,.05,-.14],kr:[.1,.5,1]},1.8,.5),
+  k(BACK,{hl:[-.07,.37,-.19],hr:[-.07,.37,.0],fl:[.36,.56,-.1],tl:[.05,.14,0],kl:[-1,1,0],fr:[.02,.53,-.06],tr:[.02,.05,-.14],kr:[0,.4,1]},1.8,3)]},
+{id:'ham',name:'Lying hamstring stretch',secs:50,sides:1,cam:[-16,12],feel:'ham',
+ cue:'On your back, hold behind one thigh. Slowly straighten that knee, then soften it.',easy:'Easier: hold a towel around your foot and keep the knee a little bent.',
+ keys:[k(BACK,{hl:[-.07,.37,-.0],hr:[-.07,.37,.17],fr:[.3,.6,.1],tr:[.05,.14,0],kr:[-1,1,0]},1.8,.5),
+  k(BACK,{hl:[-.07,.37,-.0],hr:[-.07,.37,.17],fr:[-.13,.96,.1],tr:[-.14,.05,0],kr:[-1,.2,0]},2,2.2)]},
+{id:'twist',name:'Lying twist',secs:50,sides:1,cam:[-52,24],feel:'spine',
+ cue:'On your back, arms wide. Let both knees sink to one side and look the other way.',easy:'Easier: put a pillow under your knees.',
+ keys:[k(BACK,{hl:[-.5,.04,-.73],hr:[-.5,.04,.73],fl:[.34,.05,-.05],fr:[.34,.05,.05]},1.8,.4),
+  k(BACK,{p:[0,.14,0],hx:[0,-.6,.8],hl:[-.5,.04,-.73],hr:[-.5,.04,.73],h:[-1,.12,-.2],fl:[.36,.13,.2],fr:[.36,.05,.24],kl:[.1,.4,1],kr:[.1,.08,1]},2,4)]},
+{id:'over',name:'Legs overhead',secs:40,cam:[-48,18],feel:'spine',
+ cue:'Roll back, legs over your head. Walk your feet slowly to one side, then the other.',easy:'Weight on your shoulders, never your neck. Easier: hug your knees and rock.',
+ keys:[k(OVER,{fl:[-.86,.6,-.08],fr:[-.86,.6,.08],tl:[-.12,.08,0],tr:[-.12,.08,0]},1.6,.4),k(OVER,{},1.6,.5),
+  k(OVER,{fl:[-.88,.14,.22],fr:[-.86,.14,.38]},1.4,.8),k(OVER,{},1.4,.1),k(OVER,{fl:[-.86,.14,-.38],fr:[-.88,.14,-.22]},1.4,.8),k(OVER,{},1.4,.2)]},
+{id:'drop',name:'Drop knees',secs:30,cam:[-48,18],feel:'spine',
+ cue:'Same position. Bend your knees and let them sink beside your ears. Breathe slowly.',easy:'Do not turn your head. Easier: lie down and hug your knees.',
+ keys:[k(OVER,{},1.8,.3),k(OVER,{p:[-.36,.47,0],b:[.14,.05,0],fl:[-.95,.06,-.2],fr:[-.95,.06,.2],tl:[-.14,-.03,0],tr:[-.14,-.03,0],kl:[.6,-.8,-.5],kr:[.6,-.8,.5]},1.8,3)]},
+{id:'circles',name:'Squat arm circles',secs:50,sides:1,cam:[-72,8],feel:'hip',
+ cue:'Sit low, one hand by your foot. Draw a big circle with the other arm and follow it with your eyes.',easy:'Easier: put your heels on a folded towel, or sit on a low stool.',
+ keys:[k(SQUAT,{},1.1,0),k(SQUAT,{sx:[0,-.1,1],hr:[.45,.45,-.22],h:[.7,.6,-.2]},.9,0),
+  k(SQUAT,{sx:[0,.45,.9],hr:[.25,1.2,.2],h:[.3,.9,.25]},1.2,.9),k(SQUAT,{sx:[0,.35,.93],hr:[.2,.85,.72],h:[.4,.7,.5]},.9,0)]},
+{id:'wide',name:'Wide leg fold',secs:40,cam:[-56,10],feel:'ham',
+ cue:'Feet wide, knees soft. Fold from your hips and walk your hands from foot to foot.',easy:'Easier: bend your knees more, or rest your hands on a chair.',
+ keys:[k(WIDE,{},1.6,.6),k(WIDE,{t:[.42,-.8,.4],h:[.3,-.85,.35],hl:[.3,.05,.26],hr:[.2,.05,.52]},1.5,1.3),
+  k(WIDE,{},1.5,.2),k(WIDE,{t:[.42,-.8,-.4],h:[.3,-.85,-.35],hl:[.2,.05,-.52],hr:[.3,.05,-.26]},1.5,1.3)]},
 {id:'breathe',name:'Tall breaths',secs:30,cam:[-78,6],feel:'chest',rel:true,
  cue:'Breathe in and sweep your arms up. Breathe out and let them float down.',easy:'Four slow breaths and you are ready for the day.',
  keys:[k(STAND,{},1.5,.6),k(STAND,{hl:[.04,.02,-.56],hr:[.04,.02,.56]},1.5,0),
   k(STAND,{hl:[.03,.57,-.05],hr:[.03,.57,.05],h:[.12,1,0]},1.5,.7),k(STAND,{hl:[.04,.02,-.56],hr:[.04,.02,.56]},1.5,0)]}
 ];
+
+// The three lengths, in order. 'id:seconds' overrides the usual time.
+const LISTS={
+ 5:'cat lunge bridge ham circles',
+ 10:'cat thread dog dogtwist lunge hips bridge ham twist circles breathe',
+ 15:'reach cat wrist thread dog dogtwist lunge cobra bridge four:60 ham:60 twist:60 over drop circles wide breathe'};
+for(const n in LISTS)LISTS[n]=LISTS[n].split(' ').map(x=>{const[id,secs]=x.split(':'),m=MOVES.find(m=>m.id===id);return secs?{...m,secs:+secs}:m});
 
 // ---------- skeleton ----------
 const L={torso:.52,thigh:.44,shin:.44,arm:.3,fore:.28,sh:.17,hip:.09,neck:.2};
@@ -75,11 +112,11 @@ function reach(a,end,l1,l2,pole){
   let n=sub(pole,u.map(q=>q*dot(pole,u)));n=norm(len(n)<1e-4?[0,1,0]:n);
   return{mid:add(add(a,u,x),n,y),end,miss};
 }
-const FIELD=['p','t','b','h','sx','hx','hl','hr','fl','fr','tl','tr','kl','kr','el','er'];
+const FIELD=['p','t','b','h','sx','hx','hl','hr','fl','fr','tl','tr','kl','kr','el','er','n'];
 const BASE={b:[0,0,0],sx:[0,0,1],hx:[0,0,1],tl:[.15,-.04,-.03],tr:[.15,-.04,.03]};
-function full(q){const o={...BASE,...q};if(q.c)o.t=sub(q.c,q.p);o.t=norm(o.t);return o}
+function full(q){const o={...BASE,n:[L.torso],...q};if(q.c){o.t=sub(q.c,q.p);o.n=[len(o.t)]}o.t=norm(o.t);return o}
 function solve(q,rel){
-  const s=norm(q.sx),h=norm(q.hx),neck=add(q.p,norm(q.t),L.torso),mid=add(mix(q.p,neck,.5),q.b);
+  const s=norm(q.sx),h=norm(q.hx),neck=add(q.p,norm(q.t),q.n[0]),mid=add(mix(q.p,neck,.5),q.b);
   const sl=add(neck,s,-L.sh),sr=add(neck,s,L.sh),pl=add(q.p,h,-L.hip),pr=add(q.p,h,L.hip);
   const al=reach(sl,rel?add(sl,q.hl):q.hl,L.arm,L.fore,q.el),ar=reach(sr,rel?add(sr,q.hr):q.hr,L.arm,L.fore,q.er);
   const ll=reach(pl,q.fl,L.thigh,L.shin,q.kl),lr=reach(pr,q.fr,L.thigh,L.shin,q.kr);

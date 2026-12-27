@@ -1,8 +1,6 @@
-// Keeps the whole app on the phone. Opens from the saved copy at once, and refreshes that copy when there is a connection.
-const CACHE='mornings',FILES=['./','index.html','moves.js','app.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+// Keeps the whole app on the phone. Raise the number with every change: phones then fetch the new version as one set.
+const CACHE='mornings-2',FILES=['./','index.html','moves.js','app.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  const fresh=fetch(e.request).then(async r=>{if(r.ok)await(await caches.open(CACHE)).put(e.request,r.clone());return r});
-  e.waitUntil(fresh.catch(()=>{}));
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fresh))});
+  e.respondWith(caches.open(CACHE).then(c=>c.match(e.request,{ignoreSearch:true})).then(hit=>hit||fetch(e.request)))});

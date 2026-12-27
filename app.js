@@ -25,19 +25,19 @@ function draw(m,t,flip,sun){
   const to=v=>{const q=project(v,m.cam,flip);return[(W/2+(q[0]-mid)*sc).toFixed(1),(y0-q[1]*sc).toFixed(1),q[2]]},line=(...v)=>'M'+v.map(q=>to(q).slice(0,2).join(' ')).join('L');
   const w=.062*sc,set=(n,d,k=1)=>{parts[n].setAttribute('d',d);parts[n].setAttribute('stroke-width',w*k)};
   // nearer limbs dark, farther limbs pale
-  const near=project(s.pr,m.cam)[2]+project(s.sr,m.cam)[2]>=project(s.pl,m.cam)[2]+project(s.sl,m.cam)[2]?'r':'l',far=near==='r'?'l':'r';
+  const near=m.near||(project(s.pr,m.cam)[2]+project(s.sr,m.cam)[2]>=project(s.pl,m.cam)[2]+project(s.sl,m.cam)[2]?'r':'l'),far=near==='r'?'l':'r';
   const leg=q=>line(s['p'+q],s['k'+q],s['f'+q],s['t'+q]),arm=q=>line(s['s'+q],s['e'+q],s['h'+q]);
   set('legA',leg(far));set('armA',arm(far));set('legB',leg(near));set('armB',arm(near));
-  const pale=Math.abs(m.cam[0])>70?'var(--ink)':'var(--far)';parts.legA.setAttribute('stroke',pale);parts.armA.setAttribute('stroke',pale);
+  const pale=Math.abs(Math.sin(m.cam[0]*Math.PI/180))>.94?'var(--ink)':'var(--far)';parts.legA.setAttribute('stroke',pale);parts.armA.setAttribute('stroke',pale);
   const a=to(s.p),c=to(s.neck),ctl=to(add(s.mid,sub(s.mid,mix(s.p,s.neck,.5))));
   set('body',`M${a[0]} ${a[1]}Q${ctl[0]} ${ctl[1]} ${c[0]} ${c[1]}`+line(s.pl,s.pr)+line(s.sl,s.sr)+line(s.neck,mix(s.neck,s.head,.6)),1.12);
   const hq=to(s.head);head.setAttribute('cx',hq[0]);head.setAttribute('cy',hq[1]);head.setAttribute('r',.1*sc);
   // the part you should feel, in red
-  const n=near,F={side:()=>line(mix(s.mid,s.p,.35),mix(s.mid,s.neck,.45)),spine:()=>line(mix(s.mid,s.p,.3),s.mid,mix(s.mid,s.neck,.4)),wrist:()=>line(mix(s['h'+n],s['e'+n],.35),s['h'+n]),
-    calf:()=>line(mix(s['k'+n],s['f'+n],.2),mix(s['k'+n],s['f'+n],.75)),hip:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.38)),ham:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),
+  const n=near,F={side:()=>line(mix(s.mid,s.p,.35),mix(s.mid,s.neck,.45)),spine:()=>line(mix(s.mid,s.p,.3),s.mid,mix(s.mid,s.neck,.4)),low:()=>line(mix(s.p,s.mid,.1),mix(s.p,s.mid,.95)),wrist:()=>line(mix(s['h'+n],s['e'+n],.35),s['h'+n]),
+    calf:()=>line(mix(s['k'+n],s['f'+n],.2),mix(s['k'+n],s['f'+n],.75)),hip:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.38)),quad:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),ham:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),
     glute:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.3)),chest:()=>line(mix(s.neck,s.p,.12),mix(s.neck,s.p,.5))};
-  set('hotspot',F[m.feel]());fig.append(['side','spine','chest'].includes(m.feel)?parts.armB:parts.hotspot);
-  if(['side','spine','chest'].includes(m.feel))fig.insertBefore(parts.hotspot,parts.legB);
+  set('hotspot',F[m.feel]());fig.append(['side','spine','low','chest'].includes(m.feel)?parts.armB:parts.hotspot);
+  if(['side','spine','low','chest'].includes(m.feel))fig.insertBefore(parts.hotspot,parts.legB);
   // mat on the floor
   const cx=(m.span||(m.span=(()=>{const q=poseAt(m,0);const xs=['p','hl','hr','fl','fr','neck'].map(i=>q[i][0]);return[Math.min(...xs)-.3,Math.max(...xs)+.3]})()));
   $('mat').setAttribute('d',line([cx[0],0,-.42],[cx[1],0,-.42],[cx[1],0,.42],[cx[0],0,.42])+'Z');$('mat').setAttribute('fill','var(--mat)');

@@ -10,6 +10,7 @@ const LUNGE={p:[-.03,.39,0],t:[.9,.42,0],h:[.9,.35,0],hl:[.42,.04,-.16],hr:[.42,
 const BACK={p:[0,.1,0],c:[-.52,.08,0],h:[-1,.12,0],hl:[.0,.04,-.27],hr:[.0,.04,.27],fl:[.36,.05,-.12],fr:[.36,.05,.12],kl:[0,1,0],kr:[0,1,0],el:[0,0,-1],er:[0,0,1]};
 const SQUAT={p:[-.2,.25,0],t:[.68,.73,0],h:[.6,.7,0],hl:[.1,.13,-.2],hr:[.45,.2,.25],fl:[0,.06,-.27],fr:[0,.06,.27],tl:[.13,-.04,-.08],tr:[.13,-.04,.08],kl:[.5,1,-.8],kr:[.5,1,.8],el:[0,0,-1],er:[0,0,1]};
 const PRONE={p:[0,.1,0],t:[1,.04,0],h:[1,.1,0],hl:[.4,.04,-.25],hr:[.4,.04,.25],fl:[-.87,.05,-.09],fr:[-.87,.05,.09],tl:[-.15,-.02,0],tr:[-.15,-.02,0],kl:[0,-1,0],kr:[0,-1,0],el:[-1,1,-.3],er:[-1,1,.3]};
+const REST={...PRONE,h:[1,0,0],p:[0,.11,0],t:[1,.02,0],hl:[.75,.04,-.05],hr:[.75,.04,.05],el:[0,0,-1],er:[0,0,1]};
 const WIDE={p:[-.1,.84,0],t:[.5,-.86,0],h:[.4,-.9,0],hl:[.5,.04,-.17],hr:[.5,.04,.17],fl:[0,.06,-.42],fr:[0,.06,.42],kl:[1,0,-.3],kr:[1,0,.3],el:[-1,0,-.4],er:[-1,0,.4]};
 const k=(base,o,d=1.6,w=.6)=>({...base,...o,d,w});
 
@@ -55,6 +56,24 @@ const MOVES=[
 {id:'cobra',name:'Cobra',secs:40,cam:[-14,12],feel:'spine',
  cue:'Lie on your front, hands by your ribs. Peel your chest up, then lower slowly.',easy:'Easier: stay on your forearms. Lift with your back more than your arms.',
  keys:[k(PRONE,{},1.8,.5),k(PRONE,{t:[.84,.54,0],b:[.03,-.06,0],h:[.6,.8,0]},2,1.6)]},
+{id:'wipers',name:'Shin swings',secs:40,cam:[-56,30],feel:'low',
+ cue:'Lie on your front, knees bent and wide. Swing both feet to one side, then the other.',easy:'Easier: keep the swings small and let your hips stay heavy.',
+ keys:[[.56,.18],[0,0],[-.18,-.56],[0,0]].map(([r,l],i)=>{const up=i%2,a={tl:[-.07,.12,0],tr:[-.07,.12,0],kl:[-1,-.6,-.3],kr:[-1,-.6,.3]};
+  return up?k(REST,{...a,fl:[-.42,.48,-.2],fr:[-.42,.48,.2]},1.1,0):k(REST,{...a,fl:[-.42,.27,l],fr:[-.42,.27,r],kl:[-.19,-.14,i?.1:-.245],kr:[-.19,-.14,i?.245:-.1],hx:[0,i?.18:-.18,1]},1.1,.5)})},
+{id:'rolls',name:'Low back rolls',secs:40,cam:[-56,30],feel:'low',
+ cue:'Knees bent, feet together. Let both feet sink to one side so your hips roll, then switch.',easy:'Easier: only go halfway down. Your chest stays on the floor.',
+ keys:[1,0,-1,0].map(d=>{const a={tl:[-.08,.1,.04*d],tr:[-.08,.1,.04*d],kl:[-1,-.45,0],kr:[-1,-.45,0]};
+  return d?k(REST,{...a,p:[0,.14,0],hx:[0,-.5*d,.87],fl:[-.42,d>0?.24:.12,d>0?.42:-.5],fr:[-.42,d>0?.12:.24,d>0?.5:-.42],kr:[-.19,-.06,-.17*d],kl:[-.19,-.06,-.17*d]},1.2,.6):k(REST,{...a,fl:[-.43,.5,-.06],fr:[-.43,.5,.06]},1.2,0)})},
+{id:'scorpion',name:'Scorpion reach',secs:40,cam:[-56,30],feel:'low',
+ cue:'Lift one bent leg and reach the foot across behind you. Come back slowly and switch.',easy:'Keep it small and slow. Easier: just lift the foot a little and tap it across.',
+ keys:[k(REST,{},1.1,.2),k(REST,{p:[0,.13,0],hx:[0,.35,.94],fr:[-.62,.62,.04],tr:[-.09,.1,0],kr:[-1,-.45,.2]},1,0),
+  k(REST,{p:[0,.17,0],hx:[0,.75,.66],sx:[0,.1,1],fr:[-.28,.16,-.6],tr:[-.04,-.08,-.1],kr:[-.7,.8,0]},1.3,.7),k(REST,{p:[0,.13,0],hx:[0,.35,.94],fr:[-.62,.62,.04],tr:[-.09,.1,0],kr:[-1,-.45,.2]},1.2,0),
+  k(REST,{},1.1,.2),k(REST,{p:[0,.13,0],hx:[0,-.35,.94],fl:[-.62,.62,-.04],tl:[-.09,.1,0],kl:[-1,-.45,-.2]},1,0),
+  k(REST,{p:[0,.17,0],hx:[0,-.75,.66],sx:[0,-.1,1],fl:[-.28,.16,.6],tl:[-.04,-.08,.1],kl:[-.7,.8,0]},1.3,.7),k(REST,{p:[0,.13,0],hx:[0,-.35,.94],fl:[-.62,.62,-.04],tl:[-.09,.1,0],kl:[-1,-.45,-.2]},1.2,0)]},
+{id:'slides',name:'Side knee slides',secs:40,cam:[-56,30],feel:'hip',
+ cue:'Slide one knee out and up towards your elbow, close to the floor. Slide back and switch.',easy:'Easier: stop when the knee is level with your hip.',
+ keys:[k(REST,{kl:[1,0,-1],kr:[1,0,1]},1.3,.2),k(REST,{hx:[0,.12,1],fr:[-.3,.07,.6],tr:[-.12,-.02,.06],kl:[1,0,-1],kr:[1,0,.5]},1.5,.8),
+  k(REST,{kl:[1,0,-1],kr:[1,0,1]},1.3,.2),k(REST,{hx:[0,-.12,1],fl:[-.3,.07,-.6],tl:[-.12,-.02,-.06],kr:[1,0,1],kl:[1,0,-.5]},1.5,.8)]},
 {id:'four',name:'Figure four',secs:50,sides:1,cam:[-38,16],feel:'glute',
  cue:'On your back, rest one ankle over the other knee. Hold that thigh and draw it in.',easy:'Easier: leave the lower foot on the floor.',
  keys:[k(BACK,{hl:[-.02,.3,-.2],hr:[-.02,.3,.02],fr:[.2,.5,-.06],tr:[.02,.05,-.14],kr:[.1,.5,1]},1.8,.5),
@@ -89,11 +108,12 @@ const MOVES=[
   k(STAND,{hl:[.03,.57,-.05],hr:[.03,.57,.05],h:[.12,1,0]},1.5,.7),k(STAND,{hl:[.04,.02,-.56],hr:[.04,.02,.56]},1.5,0)]}
 ];
 
-// The three lengths, in order. 'id:seconds' overrides the usual time.
+// The routines, in order. 'id:seconds' overrides the usual time.
 const LISTS={
  5:'cat lunge knees bridge ham four',
  10:'cat dog lunge knees bridge ham:60 four:60 twist quad circles breathe',
- 15:'reach cat wrist thread dog dogtwist lunge cobra knees bridge ham:60 four:60 twist:60 quad circles wide breathe'};
+ 15:'reach cat wrist thread dog dogtwist lunge cobra knees bridge ham:60 four:60 twist:60 quad circles wide breathe',
+ back:'cat wipers rolls scorpion slides knees twist'};
 for(const n in LISTS)LISTS[n]=LISTS[n].split(' ').map(x=>{const[id,secs]=x.split(':'),m=MOVES.find(m=>m.id===id);return secs?{...m,secs:+secs}:m});
 
 // ---------- skeleton ----------
@@ -109,7 +129,7 @@ function reach(a,end,l1,l2,pole){
 }
 const FIELD=['p','t','b','h','sx','hx','hl','hr','fl','fr','tl','tr','kl','kr','el','er','n'];
 const BASE={b:[0,0,0],sx:[0,0,1],hx:[0,0,1],tl:[.15,-.04,-.03],tr:[.15,-.04,.03]};
-function full(q){const o={...BASE,n:[L.torso],...q};if(q.c){o.t=sub(q.c,q.p);o.n=[len(o.t)]}o.t=norm(o.t);return o}
+function full(q){const o={...BASE,n:[L.torso],...q};if(q.c){o.t=sub(q.c,q.p);o.n=[len(o.t)]}o.t=norm(o.t);for(const f of['kl','kr','el','er'])o[f]=norm(o[f]);return o}
 function solve(q,rel){
   const s=norm(q.sx),h=norm(q.hx),neck=add(q.p,norm(q.t),q.n[0]),mid=add(mix(q.p,neck,.5),q.b);
   const sl=add(neck,s,-L.sh),sr=add(neck,s,L.sh),pl=add(q.p,h,-L.hip),pr=add(q.p,h,L.hip);

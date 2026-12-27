@@ -74,8 +74,8 @@ function home(){on=false;awake(false);try{speechSynthesis.cancel()}catch{}app.da
 function finish(){setOn(false);bell(523,.14);bell(659,.14,.18);bell(784,.14,.36);if(!days.includes(today())){days.push(today());store.set('days',days)}
   const n=days.length,r=(n-1)%21+1;$('dsub').textContent=n===1?'Your first morning. The reel asks for 21.':n<21?`Morning ${n} of 21.`:n===21?'21 mornings. How does your body feel?':`${n} mornings so far.`;
   $('dots').innerHTML=Array.from({length:21},(_,q)=>`<i class="${q<r?'on':''}"></i>`).join('');app.dataset.v='done'}
-function show(){const n=days.length;$('days').textContent=days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
-  for(const b of document.querySelectorAll('[data-len]')){b.textContent=`${minutes(b.dataset.len)} min`;b.setAttribute('aria-pressed',b.dataset.len===len)}
+function show(){const n=days.length;$('days').textContent=len==='back'?`${minutes(len)} minutes for a stiff lower back.`:days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
+  for(const b of document.querySelectorAll('[data-len]')){b.textContent=b.dataset.len==='back'?'Back':`${minutes(b.dataset.len)} min`;b.setAttribute('aria-pressed',b.dataset.len===len)}
   $('snd').textContent=voice?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',voice);
   $('moves').innerHTML=routine(len).map(m=>`<li><b>${m.name}<span>${m.sides?`${m.secs/2} s each side`:`${m.secs} s`}</span></b><p>${m.cue}</p><p>${m.easy}</p></li>`).join('')}
 

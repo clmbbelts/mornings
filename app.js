@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),app=$('app'),NS='http://www.w3.org/2000/sv
 const GAP=8; // seconds to get into place before each move
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('mm.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch{}}};
 let len=store.get('length',store.get('len')==='short'?'5':'10'),voice=store.get('voice',true),days=store.get('days',[]);
-const NAMES={back:['Lower back','a stiff lower back'],hips:['Back and hips','back, hips, shoulders']};
+const NAMES={back:['Lower back','a stiff lower back'],hips:['Back, hips','back, hips, shoulders'],qigong:['Qigong',null,'Chinese qigong']};
 const routine=n=>LISTS[n],total=n=>routine(n).reduce((s,m)=>s+m.secs+GAP,0);
 const minutes=n=>Math.round(total(n)/60),today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 
@@ -75,7 +75,7 @@ function home(){on=false;awake(false);try{speechSynthesis.cancel()}catch{}app.da
 function finish(){setOn(false);bell(523,.14);bell(659,.14,.18);bell(784,.14,.36);if(!days.includes(today())){days.push(today());store.set('days',days)}
   const n=days.length,r=(n-1)%21+1;$('dsub').textContent=n===1?'Your first morning. The reel asks for 21.':n<21?`Morning ${n} of 21.`:n===21?'21 mornings. How does your body feel?':`${n} mornings so far.`;
   $('dots').innerHTML=Array.from({length:21},(_,q)=>`<i class="${q<r?'on':''}"></i>`).join('');app.dataset.v='done'}
-function show(){const n=days.length;$('days').textContent=NAMES[len]?`${minutes(len)} minutes for ${NAMES[len][1]}.`:days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
+function show(){const n=days.length;$('days').textContent=NAMES[len]?NAMES[len][2]?`${minutes(len)} minutes of ${NAMES[len][2]}.`:`${minutes(len)} minutes for ${NAMES[len][1]}.`:days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
   for(const b of document.querySelectorAll('[data-len]')){b.textContent=NAMES[b.dataset.len]?.[0]??`${minutes(b.dataset.len)} min`;b.setAttribute('aria-pressed',b.dataset.len===len)}
   $('snd').textContent=voice?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',voice);
   $('moves').innerHTML=routine(len).map(m=>`<li><b>${m.name}<span>${m.sides?`${m.secs/2} s each side`:`${m.secs} s`}</span></b><p>${m.cue}</p><p>${m.easy}</p></li>`).join('')}
@@ -98,5 +98,5 @@ show();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))try{{
   // a new version takes over by itself, but never in the middle of a routine
   const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&app.dataset.v==='home')location.reload()});
-  navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch{}
+  navigator.serviceWorker.register('sw.js').then(g=>{const look=()=>{if(!document.hidden)g.update().catch(()=>{})};look();document.addEventListener('visibilitychange',look)}).catch(()=>{})}}catch{}
 }

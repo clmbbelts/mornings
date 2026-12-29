@@ -18,16 +18,6 @@ const WIDE={p:[-.1,.84,0],t:[.5,-.86,0],h:[.4,-.9,0],hl:[.5,.04,-.17],hr:[.5,.04
 const k=(base,o,d=1.6,w=.6)=>({...base,...o,d,w});
 
 const MOVES=[
-{id:'reach',name:'Side reach',secs:30,cam:[-78,6],feel:'side',rel:true,
- cue:'Reach one arm up and over. Grow long through your side, then switch.',easy:'Easier: keep the reach small and breathe out as you lean.',
- keys:[k(STAND,{},1.4,.1),
-  k(STAND,{hr:[.05,.12,.54],t:[0,1,-.05]},1,0),
-  k(STAND,{p:[0,.92,.04],t:[0,1,-.36],h:[0,1,-.36],hr:[.02,.53,-.21],b:[0,0,.05]},1.2,1.6),
-  k(STAND,{hr:[.05,.12,.54],t:[0,1,-.05]},1.2,0),
-  k(STAND,{},1,.1),
-  k(STAND,{hl:[.05,.12,-.54],t:[0,1,.05]},1,0),
-  k(STAND,{p:[0,.92,-.04],t:[0,1,.36],h:[0,1,.36],hl:[.02,.53,.21],b:[0,0,-.05]},1.2,1.6),
-  k(STAND,{hl:[.05,.12,-.54],t:[0,1,.05]},1.2,0)]},
 {id:'cat',name:'Cat and cow',secs:45,cam:[-14,12],feel:'spine',
  cue:'Round your back as you breathe out. Let it sink as you breathe in.',easy:'Go gently: your spine is stiffest just after waking.',
  keys:[k(QUAD,{b:[0,-.07,0],h:[.75,.65,0],t:[1,.21,0]},2.4,.7),k(QUAD,{b:[0,.12,0],h:[.6,-.8,0],t:[1,.2,0]},2.4,.7)]},
@@ -77,10 +67,6 @@ const MOVES=[
  cue:'Slide one knee out and up towards your elbow, close to the floor. Slide back and switch.',easy:'Easier: stop when the knee is level with your hip.',
  keys:[k(REST,{kl:[1,0,-1],kr:[1,0,1]},1.3,.2),k(REST,{hx:[0,.12,1],fr:[-.3,.07,.6],tr:[-.12,-.02,.06],kl:[1,0,-1],kr:[1,0,.5]},1.5,.8),
   k(REST,{kl:[1,0,-1],kr:[1,0,1]},1.3,.2),k(REST,{hx:[0,-.12,1],fl:[-.3,.07,-.6],tl:[-.12,-.02,-.06],kr:[1,0,1],kl:[1,0,-.5]},1.5,.8)]},
-{id:'four',name:'Figure four',secs:50,sides:1,cam:[-38,16],feel:'glute',
- cue:'On your back, rest one ankle over the other knee. Hold that thigh and draw it in.',easy:'Easier: leave the lower foot on the floor.',
- keys:[k(BACK,{hl:[-.02,.3,-.2],hr:[-.02,.3,.02],fr:[.2,.5,-.06],tr:[.02,.05,-.14],kr:[.1,.5,1]},1.8,.5),
-  k(BACK,{hl:[-.07,.37,-.19],hr:[-.07,.37,.0],fl:[.36,.56,-.1],tl:[.05,.14,0],kl:[-1,1,0],fr:[.02,.53,-.06],tr:[.02,.05,-.14],kr:[0,.4,1]},1.8,3)]},
 {id:'quad',name:'Standing thigh stretch',secs:50,sides:1,near:'r',cam:[-20,8],feel:'quad',rel:true,
  cue:'One hand on a wall. Hold the other foot behind you, knees close, and tuck your hips under.',easy:'Easier: loop a towel around your foot, or do it lying on your side.',
  keys:[k(STAND,{hl:[.5,-.05,0],el:[0,-1,0],fr:[-.24,.86,.09],tr:[-.06,.13,0],hr:[-.2,-.53,-.04],kr:[1,-1,0]},1.6,.6),
@@ -89,10 +75,6 @@ const MOVES=[
  cue:'On your back, hug both knees. Draw them in as you breathe out, then loosen.',easy:'Easier: hug one knee at a time and keep the other foot down.',
  keys:[k(BACK,{hl:[-.06,.41,-.14],hr:[-.06,.41,.14],fl:[.36,.42,-.09],fr:[.36,.42,.09],tl:[.1,.1,0],tr:[.1,.1,0],kl:[-1,1,0],kr:[-1,1,0]},1.8,.4),
   k(BACK,{p:[0,.12,0],hl:[-.14,.45,-.14],hr:[-.14,.45,.14],fl:[.2,.38,-.09],fr:[.2,.38,.09],tl:[.1,.1,0],tr:[.1,.1,0],kl:[-1,.75,0],kr:[-1,.75,0]},1.8,2.2)]},
-{id:'ham',name:'Lying hamstring stretch',secs:50,sides:1,cam:[-16,12],feel:'ham',
- cue:'On your back, hold behind one thigh. Slowly straighten that knee, then soften it.',easy:'Easier: hold a towel around your foot and keep the knee a little bent.',
- keys:[k(BACK,{hl:[-.07,.37,-.0],hr:[-.07,.37,.17],fr:[.3,.6,.1],tr:[.05,.14,0],kr:[-1,1,0]},1.8,.5),
-  k(BACK,{hl:[-.07,.37,-.0],hr:[-.07,.37,.17],fr:[-.13,.96,.1],tr:[-.14,.05,0],kr:[-1,.2,0]},2,2.2)]},
 {id:'twist',name:'Lying twist',secs:50,sides:1,cam:[-52,24],feel:'spine',
  cue:'On your back, arms wide. Let both knees sink to one side and look the other way.',easy:'Easier: put a pillow under your knees.',
  keys:[k(BACK,{hl:[-.5,.04,-.73],hr:[-.5,.04,.73],fl:[.34,.05,-.05],fr:[.34,.05,.05]},1.8,.4),
@@ -127,6 +109,18 @@ const MOVES=[
 {id:'straddle',name:'Straddle shoulder rolls',secs:40,cam:[-52,30],feel:'spine',
  cue:'Sit with your legs wide and lean forward, arms out. Roll one shoulder down, then the other.',easy:'Easier: sit on a cushion, bend your knees and stay higher up.',
  keys:[1,0,-1,0].map(d=>k(STRAD,d?{t:[.89,.42,.14*d],sx:[0,-.5*d,.87],hl:[.5,.04,d>0?-.5:-.7],hr:[.5,.04,d>0?.7:.5],h:[1,.05,-.2*d]}:{},1,d?.4:0))},
+{id:'hinge',name:'One-leg hinge',secs:50,sides:1,near:'r',cam:[-22,8],feel:'ham',rel:true,
+ cue:'Stand on one leg, knee soft. Push your hips back and lower your chest slowly, back flat.',easy:'Easier: keep your back toes on the floor, or hold a wall.',
+ keys:[k(STAND,{fl:[-.12,.1,-.1],tl:[.1,-.09,0]},1.6,.3),
+  k(STAND,{p:[-.08,.88,0],t:[1,.02,0],h:[1,.05,0],hl:[.02,-.56,0],hr:[.02,-.56,0],fl:[-.955,.86,-.1],tl:[-.03,-.15,0],kl:[0,-1,0]},3,.8)]},
+{id:'toes',name:'Toe-hold squat lifts',secs:30,cam:[-34,10],feel:'ham',
+ cue:'Squat low and hold your toes. Keep hold and lift your hips until you feel the stretch.',easy:'Easier: hold your shins and keep your knees more bent.',
+ keys:[k(SQUAT,{hl:[.17,.07,-.2],hr:[.17,.07,.2],fl:[0,.06,-.19],fr:[0,.06,.19]},1.8,.6),
+  k(SQUAT,{p:[-.12,.82,0],t:[.5,-.86,0],h:[.3,-.95,0],hl:[.17,.07,-.2],hr:[.17,.07,.2],fl:[0,.06,-.19],fr:[0,.06,.19],kl:[1,0,-.2],kr:[1,0,.2]},1.8,1.2)]},
+{id:'pigeon',name:'Pigeon',secs:60,sides:1,near:'r',cam:[-36,20],feel:'glute',
+ cue:'Front shin across, back leg long. Keep your hips level and fold slowly over the front leg.',easy:'Easier: cushion under your hip, foot closer in. Your knee must feel fine.',
+ keys:[[[.55,.83,0],[.3,.95,0],.42,1.8,.5],[[.96,.25,0],[1,-.1,0],.84,2.4,4]].map(([t,h,x,d,w])=>
+  k(QUAD,{p:[-.05,.15,0],t,h,hl:[x,.04,-.18],hr:[x,.04,.18],fl:[-.89,.05,-.1],tl:[-.15,-.02,0],kl:[0,-1,0],fr:[.28,.05,-.13],tr:[.01,0,-.14],kr:[.4,.05,1]},d,w))},
 {id:'breathe',name:'Tall breaths',secs:30,cam:[-78,6],feel:'chest',rel:true,
  cue:'Breathe in and sweep your arms up. Breathe out and let them float down.',easy:'Four slow breaths and you are ready for the day.',
  keys:[k(STAND,{},1.5,.6),k(STAND,{hl:[.04,.02,-.56],hr:[.04,.02,.56]},1.5,0),
@@ -135,9 +129,9 @@ const MOVES=[
 
 // The routines, in order. 'id:seconds' overrides the usual time.
 const LISTS={
- 5:'cat lunge knees bridge ham four',
- 10:'cat dog lunge knees bridge ham:60 four:60 twist quad circles breathe',
- 15:'reach cat wrist thread dog dogtwist lunge cobra knees bridge ham:60 four:60 twist:60 quad circles wide breathe',
+ 5:'cat lunge pigeon knees bridge hinge',
+ 10:'cat:35 dog lunge pigeon knees bridge twist quad:40 hinge toes circles breathe',
+ 15:'cat wrist thread dog dogtwist lunge pigeon cobra knees bridge twist:60 quad hinge:60 toes circles wide breathe',
  back:'cat wipers rolls scorpion slides knees twist',
  hips:'cat:30 table hiplift pulses elbows reachups leglift straddle'};
 for(const n in LISTS)LISTS[n]=LISTS[n].split(' ').map(x=>{const[id,secs]=x.split(':'),m=MOVES.find(m=>m.id===id);return secs?{...m,secs:+secs}:m});

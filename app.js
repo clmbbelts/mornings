@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),app=$('app'),NS='http://www.w3.org/2000/sv
 const GAP=8; // seconds to get into place before each move
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('mm.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch{}}};
 let len=store.get('length',store.get('len')==='short'?'5':'10'),voice=store.get('voice',true),days=store.get('days',[]);
-const NAMES={back:['Lower back','a stiff lower back'],hips:['Back, hips','back, hips, shoulders'],qigong:['Qigong',null,'Chinese qigong']};
+const NAMES={back:['Back','a stiff lower back'],posture:['Posture',null,null,'Grab a broomstick and two cans.'],hips:['Hips','back, hips, shoulders'],qigong:['Qigong',null,'Chinese qigong']};
 const routine=n=>LISTS[n],total=n=>routine(n).reduce((s,m)=>s+m.secs+GAP,0);
 const minutes=n=>Math.round(total(n)/60),today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 
@@ -12,7 +12,7 @@ const fig=$('fig'),el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k
 const P=(c,w)=>el('path',{fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'});
 const parts={};
 for(const n of['legA','armA','body','hotspot','legB','armB'])parts[n]=n==='hotspot'?P('var(--hot)',1):P(n.endsWith('A')?'var(--far)':'var(--ink)',1);
-const head=el('circle',{fill:'var(--ink)'});
+const prop=P('var(--sun)',1);const head=el('circle',{fill:'var(--ink)'});
 const bounds=m=>{ // frame every move once, so the figure never leaves the screen
   if(m.box)return m.box;const b=[9,9,-9,-9];let T=m.keys.reduce((s,q)=>s+q.d+q.w,0);
   for(let t=0;t<T;t+=.15){const s=poseAt(m,t);for(const n in s){if(n==='miss')continue;const q=project(s[n],m.cam),r=n==='head'?.12:.03;b[0]=Math.min(b[0],q[0]-r);b[1]=Math.min(b[1],q[1]-r);b[2]=Math.max(b[2],q[0]+r);b[3]=Math.max(b[3],q[1]+r)}}
@@ -33,6 +33,9 @@ function draw(m,t,flip,sun){
   const a=to(s.p),c=to(s.neck),ctl=to(add(s.mid,sub(s.mid,mix(s.p,s.neck,.5))));
   set('body',`M${a[0]} ${a[1]}Q${ctl[0]} ${ctl[1]} ${c[0]} ${c[1]}`+line(s.pl,s.pr)+line(s.sl,s.sr)+line(s.neck,mix(s.neck,s.head,.6)),1.12);
   const hq=to(s.head);head.setAttribute('cx',hq[0]);head.setAttribute('cy',hq[1]);head.setAttribute('r',.1*sc);
+  // a stick or cans in the hands
+  const long=(a,b,x)=>add(b,sub(b,a),x),tick=h=>line(add(h,[0,-.05,0]),add(h,[0,.05,0]));
+  prop.setAttribute('d',m.prop==='stick'?line(long(s.hr,s.hl,.14),long(s.hl,s.hr,.14)):m.prop?tick(s.hl)+tick(s.hr):'');prop.setAttribute('stroke-width',m.prop==='stick'?w*.6:w*1.5);prop.setAttribute('stroke','var(--hot)');
   // the part you should feel, in red
   const n=near,F={side:()=>line(mix(s.mid,s.p,.35),mix(s.mid,s.neck,.45)),spine:()=>line(mix(s.mid,s.p,.3),s.mid,mix(s.mid,s.neck,.4)),low:()=>line(mix(s.p,s.mid,.1),mix(s.p,s.mid,.95)),wrist:()=>line(mix(s['h'+n],s['e'+n],.35),s['h'+n]),
     calf:()=>line(mix(s['k'+n],s['f'+n],.2),mix(s['k'+n],s['f'+n],.75)),hip:()=>line(s['p'+n],mix(s['p'+n],s['k'+n],.38)),quad:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),ham:()=>line(mix(s['p'+n],s['k'+n],.2),mix(s['p'+n],s['k'+n],.8)),
@@ -75,7 +78,7 @@ function home(){on=false;awake(false);try{speechSynthesis.cancel()}catch{}app.da
 function finish(){setOn(false);bell(523,.14);bell(659,.14,.18);bell(784,.14,.36);if(!days.includes(today())){days.push(today());store.set('days',days)}
   const n=days.length,r=(n-1)%21+1;$('dsub').textContent=n===1?'Your first morning. The reel asks for 21.':n<21?`Morning ${n} of 21.`:n===21?'21 mornings. How does your body feel?':`${n} mornings so far.`;
   $('dots').innerHTML=Array.from({length:21},(_,q)=>`<i class="${q<r?'on':''}"></i>`).join('');app.dataset.v='done'}
-function show(){const n=days.length;$('days').textContent=NAMES[len]?NAMES[len][2]?`${minutes(len)} minutes of ${NAMES[len][2]}.`:`${minutes(len)} minutes for ${NAMES[len][1]}.`:days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
+function show(){const n=days.length;$('days').textContent=NAMES[len]?NAMES[len][3]?NAMES[len][3]:NAMES[len][2]?`${minutes(len)} minutes of ${NAMES[len][2]}.`:`${minutes(len)} minutes for ${NAMES[len][1]}.`:days.includes(today())?`Done today. ${n} ${n===1?'morning':'mornings'} so far.`:n?`${n} ${n===1?'morning':'mornings'} so far. Ready for the next one?`:'Loosen up before the day starts.';
   for(const b of document.querySelectorAll('[data-len]')){b.textContent=NAMES[b.dataset.len]?.[0]??`${minutes(b.dataset.len)} min`;b.setAttribute('aria-pressed',b.dataset.len===len)}
   $('snd').textContent=voice?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',voice);
   $('moves').innerHTML=routine(len).map(m=>`<li><b>${m.name}<span>${m.sides?`${m.secs/2} s each side`:`${m.secs} s`}</span></b><p>${m.cue}</p><p>${m.easy}</p></li>`).join('')}

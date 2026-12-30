@@ -15,6 +15,7 @@ const SEAT={p:[-.08,.13,0],t:[-.5,.87,0],h:[-.1,1,0],hl:[-.5,.04,-.22],hr:[-.5,.
 const LOW={...SQUAT,t:[.8,.6,0],h:[.8,.5,0],hl:[.42,.05,-.12],hr:[.42,.05,.12]};
 const STRAD={p:[0,.1,0],t:[.89,.45,0],h:[1,.1,0],hl:[.5,.04,-.66],hr:[.5,.04,.66],fl:[.62,.06,-.67],fr:[.62,.06,.67],tl:[.03,.14,-.04],tr:[.03,.14,.04],kl:[0,1,0],kr:[0,1,0],el:[-1,.3,0],er:[-1,.3,0]};
 const HORSE={...STAND,p:[-.08,.66,0],t:[.06,1,0],fl:[0,.06,-.36],fr:[0,.06,.36],tl:[.13,-.04,-.08],tr:[.13,-.04,.08],kl:[1,0,-.5],kr:[1,0,.5]};
+const KNEEL={p:[-.3,.2,0],t:[.02,1,0],h:[.05,1,0],hl:[-.05,.26,-.13],hr:[-.05,.26,.13],fl:[-.35,.05,-.1],fr:[-.35,.05,.1],tl:[-.14,-.03,0],tr:[-.14,-.03,0],kl:[1,-.1,-.12],kr:[1,-.1,.12],el:[-1,0,-.4],er:[-1,0,.4]};
 const TIPTOE={p:[0,.99,0],fl:[0,.13,-.13],fr:[0,.13,.13],tl:[.12,-.11,-.02],tr:[.12,-.11,.02]};
 const WIDE={p:[-.1,.84,0],t:[.5,-.86,0],h:[.4,-.9,0],hl:[.5,.04,-.17],hr:[.5,.04,.17],fl:[0,.06,-.42],fr:[0,.06,.42],kl:[1,0,-.3],kr:[1,0,.3],el:[-1,0,-.4],er:[-1,0,.4]};
 const k=(base,o,d=1.6,w=.6)=>({...base,...o,d,w});
@@ -123,13 +124,13 @@ const MOVES=[
  cue:'Front shin across, back leg long. Keep your hips level and fold slowly over the front leg.',easy:'Easier: cushion under your hip, foot closer in. Your knee must feel fine.',
  keys:[[[.55,.83,0],[.3,.95,0],.42,1.8,.5],[[.96,.25,0],[1,-.1,0],.84,2.4,4]].map(([t,h,x,d,w])=>
   k(QUAD,{p:[-.05,.15,0],t,h,hl:[x,.04,-.18],hr:[x,.04,.18],fl:[-.89,.05,-.1],tl:[-.15,-.02,0],kl:[0,-1,0],fr:[.28,.05,-.13],tr:[.01,0,-.14],kr:[.4,.05,1]},d,w))},
-{id:'swings',name:'Arm swings',secs:40,cam:[-34,8],feel:'chest',rel:true,
- cue:'Stand loose, knees soft. Swing both arms forward and back and let them pull you along.',easy:'Easier: make the swings smaller. Shoulders stay heavy.',
- keys:[[.53,-.16,.92,0,.45],[.06,-.56,.89,.05,.4],[-.36,-.43,.88,.1,.45],[.06,-.56,.89,.05,.4]].map(([x,y,p,t,d],i)=>k(STAND,{hl:[x,y,0],hr:[x,y,0],p:[-t*.4,p,0],t:[t,1,0]},d,i%2?0:.08))},
-{id:'waist',name:'Waist twists',secs:40,cam:[-72,10],feel:'low',rel:true,
- cue:'Feet planted, knees soft. Turn from side to side and let your loose arms wrap around you.',easy:'Easier: turn less. Let your hips turn a little with you.',
- keys:[1,0,-1,0].map(d=>k(STAND,{p:[0,.9,0],fl:[0,.06,-.2],fr:[0,.06,.2],...(d?{sx:[-.75*d,0,.66],hx:[-.25*d,0,.97],
-  hl:d>0?[.3,-.28,.3]:[-.28,-.36,.12],hr:d>0?[-.28,-.36,-.12]:[.3,-.28,-.3]}:{hl:[.05,-.34,-.38],hr:[.05,-.34,.38]})},.7,d?.15:0))},
+{id:'hops',name:'Little hops',secs:40,cam:[-60,8],feel:'calf',rel:true,
+ cue:'Hop lightly on the spot, knees soft, arms loose. Barely leave the floor.',easy:'Easier: keep your toes down and just bounce your heels.',
+ keys:[k(STAND,{p:[-.02,.88,0],hl:[.2,-.32,-.04],hr:[.2,-.32,.04]},.24,.04),k(STAND,{p:[0,1.02,0],fl:[0,.17,-.13],fr:[0,.17,.13],tl:[.12,-.1,-.02],tr:[.12,-.1,.02],hl:[.23,-.27,-.06],hr:[.23,-.27,.06]},.24,.02)]},
+{id:'golf',name:'Golf swings',secs:40,cam:[-72,10],feel:'spine',rel:true,
+ cue:'Feet planted, arms loose. Turn your chest and let both arms swing to one side, then the other.',easy:'Easier: make smaller swings and keep your hands low.',
+ keys:[1,0,-1,0].map(d=>k(STAND,{p:[0,.9,0],fl:[0,.06,-.2],fr:[0,.06,.2],...(d?{sx:[.5*d,0,.87],hx:[.18*d,0,.98],
+  hl:d>0?[.12,-.12,-.53]:[.3,-.24,.38],hr:d>0?[.3,-.24,-.38]:[.12,-.12,.53]}:{hl:[.2,-.5,.08],hr:[.2,-.5,-.08]})},.6,d?.12:0))},
 {id:'sky',name:'Hold up the sky',secs:40,cam:[-66,8],feel:'side',rel:true,
  cue:'Lift both hands up the middle and press the sky, rising onto your toes. Open your arms down.',easy:'Easier: keep your heels on the floor.',
  keys:[k(STAND,{hl:[.2,-.44,.1],hr:[.2,-.44,-.1]},1.2,.3),k(STAND,{hl:[.24,-.08,.1],hr:[.24,-.08,-.1],el:[0,-.3,-1],er:[0,-.3,1]},1.3,0),
@@ -138,10 +139,6 @@ const MOVES=[
  cue:'Sink into a wide stance. Push one arm out and pull the other back, like drawing a bow.',easy:'Easier: stand taller. Your knees point the same way as your toes.',
  keys:[0,1,0,-1].map(d=>k(HORSE,d?{hl:d>0?[.05,.03,-.57]:[.14,-.02,-.06],hr:d>0?[.14,-.02,.06]:[.05,.03,.57],h:[.02,1,-.18*d],el:[0,0,-1],er:[0,0,1]}
   :{p:[-.06,.76,0],hl:[.24,-.12,.2],hr:[.24,-.12,-.2],el:[0,-.6,-1],er:[0,-.6,1]},1.3,d?1:.1))},
-{id:'heaven',name:'Part heaven and earth',secs:40,cam:[-66,8],feel:'side',rel:true,
- cue:'Press one palm up and the other down. Feel the pull through your side, then swap.',easy:'Easier: reach up only as far as your shoulder likes.',
- keys:[0,1,0,-1].map(d=>k(STAND,d?{hr:d>0?[.03,.56,-.06]:[.08,-.54,.1],hl:d>0?[.08,-.54,-.1]:[.03,.56,.06],b:[0,0,.03*d]}
-  :{hl:[.24,-.24,.08],hr:[.24,-.24,-.08],el:[0,-.4,-1],er:[0,-.4,1]},1.3,d?1:.1))},
 {id:'sway',name:'Low sway',secs:40,cam:[-82,12],feel:'low',
  cue:'Wide stance, hands on your thighs. Swing your chest low from one knee to the other.',easy:'Easier: stand higher and keep the circle small. Do not let your head hang.',
  keys:[[.62,.75,.42,-.09],[.9,.5,0,0],[.62,.75,-.42,.09],[.9,.5,0,0]].map(([x,y,z,p])=>k(HORSE,{p:[-.16,.62,p],t:[x,y,z],h:[x,y+.15,z],hl:[.15,.45,-.31],hr:[.15,.45,.31],el:[-.2,.3,-1],er:[-.2,.3,1]},1.3,z?.5:0))},
@@ -149,12 +146,30 @@ const MOVES=[
  cue:'Reach up tall, then slide your hands down the front of your legs towards your feet.',easy:'Easier: bend your knees and stop at your shins. Roll up slowly.',
  keys:[k(STAND,{hl:[.05,1.98,-.15],hr:[.05,1.98,.15],el:[0,0,-1],er:[0,0,1]},1.4,.5),k(STAND,{p:[-.06,.91,0],t:[.7,.71,0],h:[.8,.6,0],hl:[.72,.92,-.15],hr:[.72,.92,.15]},.9,0),k(STAND,{p:[-.1,.9,0],t:[1,.12,0],h:[1,0,0],hl:[.5,.44,-.15],hr:[.5,.44,.15]},.9,0),
   k(STAND,{p:[-.13,.89,0],t:[.5,-.86,0],h:[.3,-.95,0],hl:[.17,.12,-.15],hr:[.17,.12,.15]},1.3,1.3),k(STAND,{p:[-.1,.9,0],t:[1,.12,0],h:[1,0,0],hl:[.5,.44,-.15],hr:[.5,.44,.15]},.9,0),k(STAND,{p:[-.06,.91,0],t:[.7,.71,0],h:[.8,.6,0],hl:[.72,.92,-.15],hr:[.72,.92,.15]},.9,0)]},
-{id:'punch',name:'Slow punches',secs:40,cam:[-62,12],feel:'quad',rel:true,
- cue:'Wide stance, fists at your waist. Punch slowly forward, pull back and swap sides.',easy:'Easier: stand taller. Keep your shoulders down.',
- keys:[0,1,0,-1].map(d=>{const w={hl:[-.05,-.38,-.03],hr:[-.05,-.38,.03]};if(d>0)w.hr=[.56,-.02,-.1];if(d<0)w.hl=[.56,-.02,.1];return k(HORSE,w,.9,d?.5:.1)})},
-{id:'bounce',name:'Heel drops',secs:30,cam:[-34,8],feel:'calf',rel:true,
- cue:'Rise onto your toes, stay tall for a breath, then drop softly onto your heels.',easy:'Easier: hold a chair and lower your heels without the drop.',
- keys:[k(STAND,{},.35,.7),k(STAND,TIPTOE,1.1,.8)]},
+{id:'tap',name:'Chest tapping',secs:40,cam:[-66,8],feel:'chest',rel:true,
+ cue:'Tap lightly with a loose hand below your collarbone and towards your armpit. Swap hands.',easy:'Keep it light, like patting a dog. It should never hurt.',
+ keys:[1,1,1,1,-1,-1,-1,-1].flatMap((d,i)=>[.2,.09].map(x=>{const z=.26-(i%4)*.05,hand=[x,-.1-(i%4)*.03,-z*d];return k(STAND,{...(d>0?{hr:hand,er:[0,-.6,1]}:{hl:hand,el:[0,-.6,-1]})},x>.1?.3:.18,.03)}))},
+{id:'belly',name:'Belly breathing',secs:60,cam:[-40,8],feel:'chest',rel:true,
+ cue:'Hands on your belly. Breathe in through your nose and let it grow. Breathe out longer.',easy:'Close your eyes if you like. Shoulders stay down.',
+ keys:[k(STAND,{hl:[.17,-.42,.1],hr:[.17,-.42,-.1],el:[-.3,-.2,-1],er:[-.3,-.2,1],p:[0,.925,0]},5,.6),k(STAND,{hl:[.25,-.41,.09],hr:[.25,-.41,-.09],el:[-.3,-.2,-1],er:[-.3,-.2,1],b:[.045,0,0],h:[-.03,1,0],p:[0,.935,0]},4,.4)]},
+{id:'seiza',name:'Kneeling sit',secs:45,cam:[-34,12],feel:'quad',
+ cue:'Kneel and sit back on your heels, tops of your feet flat. Sit tall and breathe slowly.',easy:'Easier: cushion between your hips and heels. Skip it if your knees complain.',
+ keys:[k(KNEEL,{},3.5,.5),k(KNEEL,{t:[-.01,1,0],h:[-.02,1,0],b:[.03,0,0]},3.5,.5)]},
+{id:'cans',name:'Can lifts',secs:40,cam:[-56,30],feel:'chest',prop:'cans',
+ cue:'On your front, a small can in each hand. Lift them from in front out to your sides and back.',easy:'Easier: do it with empty hands. Keep your forehead near the floor.',
+ keys:[k(REST,{hl:[.98,.08,-.14],hr:[.98,.08,.14]},.9,.3),k(REST,{hl:[.88,.25,-.45],hr:[.88,.25,.45]},.8,0),k(REST,{hl:[.6,.2,-.56],hr:[.6,.2,.56],el:[-1,.2,-.4],er:[-1,.2,.4]},.8,.6),k(REST,{hl:[.88,.25,-.45],hr:[.88,.25,.45]},.8,0)]},
+{id:'sweeps',name:'Stick sweeps',secs:40,cam:[-56,30],feel:'chest',prop:'stick',
+ cue:'On your front, hold a broomstick wide in front of you. Sweep it slowly to one side, then the other.',easy:'Easier: let the stick slide on the floor.',
+ keys:[1,0,-1,0].map(d=>k(REST,d?{t:[1,.1,.14*d],hl:d>0?[.98,.2,.02]:[.42,.2,-.7],hr:d>0?[.42,.2,.7]:[.98,.2,-.02],h:[1,.05,.15*d]}:{t:[1,.1,0],hl:[.86,.22,-.52],hr:[.86,.22,.52]},1.1,d?.5:0))},
+{id:'pulls',name:'Stick pull-downs',secs:40,cam:[-56,30],feel:'chest',prop:'stick',
+ cue:'Reach the stick out long, then pull it over your head to your shoulders. Squeeze and reach again.',easy:'Easier: pull it only to the top of your head, or use a towel.',
+ keys:[k(REST,{t:[1,.12,0],hl:[.95,.24,-.46],hr:[.95,.24,.46]},1.3,.4),k(REST,{t:[1,.16,0],hl:[.56,.33,-.5],hr:[.56,.33,.5],el:[-1,-.4,0],er:[-1,-.4,0]},1.3,.7)]},
+{id:'goal',name:'Goalpost lifts',secs:40,cam:[-56,30],feel:'chest',
+ cue:'On your front, elbows out and bent. Lift your hands and elbows off the floor, hold, lower.',easy:'Harder: loop a light band around your feet and hold the ends.',
+ keys:[k(REST,{hl:[.79,.04,-.42],hr:[.79,.04,.42],el:[-.5,0,-1],er:[-.5,0,1]},1,.3),k(REST,{t:[1,.08,0],hl:[.74,.3,-.44],hr:[.74,.3,.44],el:[-.6,.1,-1],er:[-.6,.1,1]},1,.8)]},
+{id:'press',name:'Lying stick press',secs:40,cam:[-56,30],feel:'chest',prop:'stick',
+ cue:'Lift your chest a little. Push the stick away in front of you, then pull it back in.',easy:'Easier: keep your chest lower. Harder: put a band across your back.',
+ keys:[k(REST,{t:[.94,.34,0],h:[.85,.4,0],hl:[.68,.27,-.42],hr:[.68,.27,.42],el:[-1,-.3,-.6],er:[-1,-.3,.6]},1.1,.4),k(REST,{t:[.94,.34,0],h:[.85,.4,0],hl:[.98,.36,-.34],hr:[.98,.36,.34],el:[0,-.4,-1],er:[0,-.4,1]},1.1,.6)]},
 {id:'breathe',name:'Tall breaths',secs:30,cam:[-78,6],feel:'chest',rel:true,
  cue:'Breathe in and sweep your arms up. Breathe out and let them float down.',easy:'Four slow breaths and you are ready for the day.',
  keys:[k(STAND,{},1.5,.6),k(STAND,{hl:[.04,.02,-.56],hr:[.04,.02,.56]},1.5,0),
@@ -168,7 +183,8 @@ const LISTS={
  15:'cat wrist thread dog dogtwist lunge pigeon cobra knees bridge twist:60 quad hinge:60 toes circles wide breathe',
  back:'cat wipers rolls scorpion slides knees twist',
  hips:'cat:30 table hiplift pulses elbows reachups leglift straddle',
- qigong:'swings waist sky bow heaven sway feet punch bounce'};
+ posture:'cat:30 thread cans sweeps pulls goal press',
+ qigong:'hops golf sky bow sway feet tap belly seiza'};
 for(const n in LISTS)LISTS[n]=LISTS[n].split(' ').map(x=>{const[id,secs]=x.split(':'),m=MOVES.find(m=>m.id===id);return secs?{...m,secs:+secs}:m});
 
 // ---------- skeleton ----------

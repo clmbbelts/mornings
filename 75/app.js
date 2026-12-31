@@ -25,7 +25,7 @@ const dur=m=>{m=Math.round(m);return m<60?`${m} min`:`${m/60|0} h${m%60?` ${m%60
 
 // ---------- saved data (stays on this phone) ----------
 const BOOKS=[{t:'Same as Ever',a:'Morgan Housel',p:224,at:0},{t:'The Art of Thinking Clearly',a:'Rolf Dobelli',p:384,at:0}];
-const fresh=()=>({v:5,start:'2027-01-01',wake:'06:30',blocks:[],goals:['','',''],books:BOOKS.map(b=>({...b})),cur:0,days:{},weeks:{},timer:null});
+const fresh=()=>({v:5,start:'2027-01-01',wake:'06:30',blocks:[],goals:['','',''],books:BOOKS.map(b=>({...b})),cur:0,days:{},weeks:{},train:[...TRAINWEEK],sets:2,timer:null});
 // version 1 had two workouts a day; they become one. Versions 2 to 4 had books that went out again
 const OUT={'The 48 Laws of Power':1,'The White Tiger':0,'Shoe Dog':0,'Project Hail Mary':0}; // 0: gone, 1: replaced by BOOKS[1]
 const fix=o=>{if(o.blocks)o.blocks=o.blocks.filter(b=>!(!(o.v>=2)&&b.n==='Outside workout'&&b.s==='06:40'&&b.d.length===7)).map(b=>({...b,k:b.k==='in'||b.k==='out'?'work':b.k}));
@@ -42,7 +42,10 @@ const patch=(d,o)=>{S.days[d]={...day(d),...o};save()};
 
 // ---------- the rules ----------
 const val=(d,r)=>{const v=day(d)[r.id]||0;return S.timer&&S.timer.d===d&&S.timer.r===r.id?v+(Date.now()-S.timer.t)/6e4:v};
-const ok=(d,r)=>r.need?val(d,r)>=r.need:day(d)[r.id]===true;
+// the kind of training a day had is written down once the day is there, so changing the week later leaves the past alone
+const kind=d=>d<today()&&TRAIN[day(d).k]?day(d).k:S.train[wday(d)];
+function mark(){const t=today();let c=false;for(let d=S.start;d<=t;d=add(d,1)){const k=S.train[wday(d)],o=day(d).k;if(d===t?o!==k:!o){S.days[d]={...day(d),k};c=true}}if(c)save()}
+const ok=(d,r)=>r.id==='work'&&kind(d)==='rest'?true:r.need?val(d,r)>=r.need:day(d)[r.id]===true;
 const full=d=>RULES.every(r=>ok(d,r)),left=d=>RULES.filter(r=>!ok(d,r));
 function count(upto=today()){ // a full day adds one, a missed day takes ten
   let n=0,hits=0,misses=0,best=0,end=null;const t=today();
@@ -56,14 +59,15 @@ function stop(){const t=S.timer;if(!t)return;const v=(day(t.d)[t.r]||0)+(Date.no
 
 // ---------- drawing ----------
 let tab='today',planDay=wday(today()),shown=null,pages=[];
-const words=(r,d)=>({wake:`Up at ${S.wake}.`,phone:`No phone until ${hm(mins(S.wake)+60)}.`,goals:'Goals in the notebook.',work:'One workout, inside or out.',hustle:'Three hours on my own thing.',read:book()?`20 pages of ${esc(book().t)}.`:'20 pages of a book.'}[r.id]);
+const words=(r,d)=>({wake:`Up at ${S.wake}.`,phone:`No phone until ${hm(mins(S.wake)+60)}.`,goals:'Goals in the notebook.',work:TRAIN[kind(d)].w,hustle:'Three hours on my own thing.',read:book()?`20 pages of ${esc(book().t)}.`:'20 pages of a book.'}[r.id]);
 function rows(d){return'<ul class="rules">'+RULES.map(r=>{const done=ok(d,r),bad=day(d)[r.id]==='x',v=val(d,r),live=S.timer&&S.timer.d===d&&S.timer.r===r.id,now=d===today();
   let pen='',chip='';
   const q=day(d);if(bad)pen='broken today';
   if(r.id==='wake'&&q.up)pen=done?`up at ${q.up}`:`the watch says ${q.up}`;
   if(r.time){if(v>=1&&(!done||live))pen=done?`${dur(v)}, enough`:`${dur(r.need-v)} to go`;
     if(r.id==='work'&&q.wm&&!live)pen=`${esc(q.wn)}, ${dur(q.wm)}${done?'':v>=1?`. ${dur(Math.max(1,r.need-v))} to go`:''}`;
-    if(now&&(!done||live))chip=`<button class="chip ${live?'live':''}" data-a="timer" data-r="${r.id}">${live?'Stop':v>=1?'Go on':'Start'}</button>`}
+    if(now&&(!done||live))chip=`<button class="chip ${live?'live':''}" data-a="timer" data-r="${r.id}">${live?'Stop':v>=1?'Go on':'Start'}</button>`;
+    if(r.id==='work'&&now&&!live)chip=kind(d)==='rest'?'':`<button class="chip" data-a="train" data-i="${wday(d)}">Open</button>`}
   if(r.id==='read'){const b=book();if(v&&!done)pen=`${20-v} pages to go`;else if(b?.at&&now)pen=b.at>=b.p?'finished, pick the next one':`page ${b.at} of ${b.p}`;if(!done)chip=`<button class="chip" data-a="pages" data-d="${d}" aria-label="Add 5 pages">+5</button>`}
   if(r.id==='goals'&&now&&!pages.some(p=>p.d===d))chip='<button class="chip" data-a="photo">Photo</button>';
   return`<li class="${done?'on':bad?'bad':''}" style="--h:${r.h}"><button class="main" data-a="rule" data-r="${r.id}" data-d="${d}" aria-pressed="${done}"><b><mark>${words(r,d)}</mark></b>${pen?`<span class="pen">${pen}</span>`:''}</button>${chip}</li>`}).join('')+'</ul>'}
@@ -76,7 +80,7 @@ const pic=(n,a,b)=>`<div id="pic"><canvas id="sky"></canvas><canvas id="sun"></c
 // what the watch knows: last night, recovery and the last workout
 function strip(){if(!C.on)return`<section id="watch"><h2>your watch.</h2><p>Connect COROS and your workout and wake-up tick themselves. You sign in on the COROS page and this app only reads.</p>${C.watch.err?`<p class="pen" style="margin-top:12px">${esc(C.watch.err)}</p>`:''}<div class="row"><button class="pill" data-a="connect">${C.watch.busy?'Connecting':'Connect COROS'}</button></div></section>`;
   const w=C.watch,t=today(),n=Object.keys(w.sleep||{}).sort().pop(),s=n&&gap(n,t)<3?w.sleep[n]:null,l=[...(w.list||[])].sort((a,b)=>a.d<b.d?1:-1)[0],ago=d=>d===t?'today':d===add(t,-1)?'yesterday':nice(d,{day:'numeric',month:'long'});
-  const rest=s&&n===t?s.sl:null,rec=w.rec,tip=rec==null||w.err?'':rec<50||(rest!=null&&rest<330)?'Go easy: a walk or a light climb still counts.':rec<80||(rest!=null&&rest<420)?'Half charged. Keep it steady today.':rest!=null?'Slept and recovered. Make it a hard one.':'Recovered. Make it a hard one.';
+  const rest=s&&n===t?s.sl:null,rec=w.rec,tip=rec==null||w.err||kind(t)==='rest'?'':rec<50||(rest!=null&&rest<330)?'Go easy: a walk or a light climb still counts.':rec<80||(rest!=null&&rest<420)?'Half charged. Keep it steady today.':rest!=null?S.sets<3?'Slept and recovered. Good day to train.':'Slept and recovered. Make it a hard one.':S.sets<3?'Recovered. Good day to train.':'Recovered. Make it a hard one.';
   const work=RULES.find(r=>r.id==='work');
   return`<section id="watch"><div class="top"><h2>from your watch.</h2><button class="txt" data-a="watch" style="margin-top:-10px">${w.busy?'Checking':'Check again'}</button></div>
   ${w.at?`<div class="stats"><div><b>${s?`${s.sl/60|0}:${pad(s.sl%60)}`:'-'}</b><span>${s&&n!==t?`slept, ${nice(n,{weekday:'long'})}`:'slept'}</span></div><div><b>${s?s.up:'-'}</b><span>woke up</span></div><div><b>${rec==null?'-':rec+'%'}</b><span>recovered</span></div></div>${tip&&!ok(t,work)?`<p class="pen" style="margin-top:16px">${tip}</p>`:''}
@@ -100,7 +104,7 @@ today(){const t=today(),c=count(),L=left(t),y=add(t,-1);
   return pic(c.n,L.length?nowLine()||`${L.length} left today`:'Day done.',`of ${DAYS} days`)+warn+sun+rows(t)+strip()},
 
 plan(){const B=blocksOn(planDay),w=mins(S.wake),sum=k=>B.filter(b=>b.k===k).reduce((s,b)=>s+mins(b.e)-mins(b.s),0);
-  const miss=Object.keys(NEED).map(k=>[k,Math.max(0,NEED[k]-sum(k))]).filter(x=>x[1]);
+  const miss=Object.keys(NEED).filter(k=>k!=='work'||S.train[planDay]!=='rest').map(k=>[k,Math.max(0,NEED[k]-sum(k))]).filter(x=>x[1]);
   // free time between waking and lights out, with overlaps counted once
   let at=w,free=0;const night=w+960;for(const b of B.filter(b=>b.k!=='lock')){const s=Math.max(mins(b.s),w),e=mins(b.e);if(s>at)free+=s-at;at=Math.max(at,e)}free+=Math.max(0,night-at);
   const want=miss.reduce((s,x)=>s+x[1],0);
@@ -112,7 +116,8 @@ plan(){const B=blocksOn(planDay),w=mins(S.wake),sum=k=>B.filter(b=>b.k===k).redu
   <div class="blk k-end"><time>${hm(night)}</time><div><b>Lights out</b><small>8 hours before ${S.wake}</small></div></div></section>
   <section><h2>${miss.length?'still to place.':'it all fits.'}</h2><ul class="fit" style="margin-top:8px">${miss.map(([k,m])=>`<li><span>${KINDS[k]}</span><b>${dur(m)}</b></li>`).join('')}<li><span>Free time left</span><b>${dur(free)}</b></li></ul>
   ${want>free?`<p class="pen" style="margin-top:12px">This day is ${dur(want-free)} short. Something has to move.</p>`:''}${clash.map(x=>`<p class="pen" style="margin-top:12px">${esc(x)}.</p>`).join('')}</section>
-  <div class="row"><button class="pill alt" data-a="paste">Paste a plan from Claude</button></div>`},
+  <div class="row"><button class="pill alt" data-a="paste">Paste a plan from Claude</button></div>
+  <section><h2>training.</h2><p class="mute">Tap a day to see it or change it.</p><div style="margin-top:12px">${S.train.map((k,i)=>`<button class="blk k-${k==='rest'?'end':k==='open'?'other':TRAIN[k].gym?'work':'read'}" data-a="train" data-i="${i}"><time>${WD[i]}</time><div><b>${TRAIN[k].n}</b><small>${TRAIN[k].gym?TRAIN[k].gym.slice(0,3).map(x=>x[1].split(',')[0]).join(', ')+' and more':k==='rest'?'Counts by itself':'45 minutes'}</small></div></button>`).join('')}</div></section>`},
 
 goals(){const t=today(),wk=add(t,6-wday(t)),W=S.weeks[wk]||{},from=[add(wk,-6),S.start].sort()[1],P=pages[0],G=S.goals.filter(g=>g.trim());
   let days=0;const fail=RULES.map(r=>{let f=0;for(let d=from;d<t;d=add(d,1))if(!ok(d,r))f++;return[r,f]}).sort((a,b)=>b[1]-a[1]);for(let d=from;d<=t;d=add(d,1))if(full(d))days++;const H=begun()?hours(from,t):null,B=begun()?body(from,t):'';
@@ -135,11 +140,26 @@ days(){const c=count(),t=today(),end=add(t<S.start?S.start:t,DAYS-1-c.n+(begun()
   for(let d=first;d<=last;d=add(d,1)){const l=+d.slice(8);cells+=d<S.start?'<i></i>':d>t?`<i>${l}</i>`:`<button data-a="edit" data-d="${d}" class="${full(d)?'hit':d===t?'now':'miss'}" aria-label="${nice(d)}">${l}</button>`}
   return`<div class="top"><h1>${c.end?'done.':c.n?`${DAYS-c.n} to go.`:'start small.'}</h1></div><p style="margin-top:14px">${c.end?'75 full days.':`With no more misses you finish on ${nice(end,{day:'numeric',month:'long'})}.`} ${c.n&&!c.end?`One miss costs ${Math.min(BACK,c.n)}.`:''}</p>
   <div class="stats"><div><b>${c.hits}</b><span>full days</span></div><div><b>${c.misses}</b><span>missed</span></div><div><b>${c.best}</b><span>highest</span></div></div>
-  <section><div class="cal">${WD.map(x=>`<small>${x[0]}</small>`).join('')}${cells}</div><p class="mute small" style="margin-top:14px">Tap a past day to correct it.</p></section>`}};
+  <section><div class="cal">${WD.map(x=>`<small>${x[0]}</small>`).join('')}${cells}</div><p class="mute small" style="margin-top:14px">Tap a past day to correct it.</p></section>${stronger()}`}};
 
 // workouts and sleep of a week in one line
 function body(a,b){let w=0,m=0,n=0,sl=0,up=0;for(let d=a;d<=b;d=add(d,1)){const q=day(d);if(q.work>=1){w++;m+=q.work}if(q.up){n++;sl+=q.sl||0;if(q.wake===true)up++}}
   return(w?`${w} ${w===1?'workout':'workouts'}, ${dur(m)}. `:'')+(n?`${dur(sl/n)} of sleep a night, up on time ${up} of ${n}.`:'')}
+// ---------- lifting ----------
+const EX={};for(const k in TRAIN)for(const x of TRAIN[k].gym||[])EX[x[0]]={n:x[1],lo:x[2],hi:x[3]};
+const kg=n=>String(Math.round(n*100)/100);
+const before=(id,d)=>Object.keys(S.days).filter(x=>x<d&&S.days[x].l?.[id]?.r.some(Boolean)).sort().pop();
+function lifts(id,d){const b=before(id,d);if(!b)return{t:S.sets<3?'Pick a light weight. Stop with 4 reps left.':'Pick a weight that leaves 2 reps in you.'};
+  const l=S.days[b].l[id],r=l.r.filter(Boolean),up=S.sets>2&&r.length>=S.sets&&r.every(n=>n>=EX[id].hi);
+  return{w:l.w,r:l.r,t:`Last time ${l.w?kg(l.w)+' kg, ':''}${r.join(', ')} reps. ${S.sets<3?'Keep it light.':up?'All full: take the next weight up.':'Same weight, try one more rep.'}`}}
+function trainSheet(i){const k=S.train[i],T=TRAIN[k],now=i===wday(today())&&begun(),t=today(),L=day(t).l||{},n=S.sets,live=S.timer?.r==='work'&&S.timer.d===t;
+  sheet(head(T.n.toLowerCase()+'.')+`${T.gym?`<p style="margin-top:12px">${n<3?'Easy start: 2 sets of everything, light, and stop with 4 reps left. Learn the movement first.':'3 sets of everything. Stop with 1 or 2 reps left.'} Rest 2 minutes between sets and breathe out as you push. Start with 5 minutes on the bike and one light set of each move.</p>
+  ${T.gym.map(([id,name,lo,hi])=>{const p=lifts(id,t),v=L[id]||{r:[]};return`<div class="lift"><b>${name}</b><span class="mute small">${n} x ${lo} to ${hi}</span>${now?`<p class="pen">${p.t}</p><div class="sets" style="--n:${n}"><input id="w-${id}" data-lift="${id}" inputmode="decimal" aria-label="${name}, kg" placeholder="${p.w?kg(p.w)+' kg':'kg'}" value="${v.w||''}">${Array.from({length:n},(_,j)=>`<input id="r-${id}-${j}" data-lift="${id}" data-j="${j}" inputmode="numeric" aria-label="${name}, reps in set ${j+1}" placeholder="${p.r?.[j]||'reps'}" value="${v.r[j]||''}">`).join('')}</div>`:''}</div>`}).join('')}
+  <button class="pill alt" style="margin-top:24px" data-a="sets" data-i="${i}">${n<3?'Go to 3 full sets':'Back to the easy start'}</button>`:`<p style="margin-top:12px;font-size:18px">${T.t}</p>`}
+  ${now&&k!=='rest'?`<div class="row"><button class="pill" data-a="timer" data-r="work" data-i="${i}">${live?'Stop the timer':'Start the timer'}</button></div>`:''}
+  <label for="tk">${WD[i]} is</label><select id="tk" data-i="${i}">${Object.keys(TRAIN).map(x=>`<option value="${x}" ${x===k?'selected':''}>${TRAIN[x].n}</option>`).join('')}</select>`)}
+function stronger(){const o={};for(const d of Object.keys(S.days).sort())for(const id in S.days[d].l||{}){const w=S.days[d].l[id].w;if(w&&EX[id])(o[id]=o[id]||[]).push(w)}
+  const l=Object.keys(o).filter(id=>o[id].length>1);return l.length?`<section><h2>getting stronger.</h2><ul class="fit">${l.map(id=>`<li><span>${EX[id].n.split(',')[0]}</span><b>${kg(o[id][0])} to ${kg(Math.max(...o[id]))} kg</b></li>`).join('')}</ul></section>`:''}
 function hours(a,b){const o={hustle:0,read:0,work:0};for(let d=a;d<=b;d=add(d,1))for(const k in o)o[k]+=val(d,RULES.find(r=>r.id===k));o.read=Math.round(o.read);return o}
 
 let last='';
@@ -150,7 +170,7 @@ function picture(){const el=$('#pic');if(!el)return;const W=el.clientWidth,H=el.
   const p=begun()?Math.min(1,(c.n+(full(t)?0:(RULES.length-left(t).length)/RULES.length))/DAYS):0,go=q=>{const[x,y]=Scene.spot(q,W,H,r);s.style.transform=`translate(${x-r}px,${y-r}px)`};
   s.style.transition='none';go(shown??p);s.offsetWidth;s.style.transition='';go(p);shown=p;last=name}
 
-function draw(){$('#view').innerHTML=V[tab]();
+function draw(){mark();$('#view').innerHTML=V[tab]();
   $('#nav').innerHTML='<div>'+[['today','Today'],['plan','Plan'],['goals','Goals'],['days','75']].map(([k,n])=>`<button data-a="tab" data-t="${k}" ${k===tab?'aria-current="page"':''}>${n}</button>`).join('')+'</div>';
   $('#view').className=tab==='today'?'hero':'';picture();lock()}
 addEventListener('resize',()=>picture());
@@ -204,7 +224,9 @@ function clean(o){const n={};
   if(Array.isArray(o.goals))n.goals=[0,1,2].map(i=>String(o.goals[i]??'').slice(0,200));
   if(Array.isArray(o.blocks))n.blocks=o.blocks.map((b,i)=>({id:i+1,n:String(b.n||KINDS[b.k]||'Block').slice(0,60),k:KINDS[b.k]?b.k:'other',d:(Array.isArray(b.d)?b.d:[]).filter(x=>x>=0&&x<7),s:b.s,e:b.e})).filter(b=>isT(b.s)&&isT(b.e)&&mins(b.e)>mins(b.s)&&b.d.length);
   if(Array.isArray(o.books)){n.books=o.books.map(b=>({t:String(b?.t||'').slice(0,80),a:String(b?.a||'').slice(0,60),p:Math.max(1,Math.round(+b?.p)||200),at:Math.max(0,Math.round(+b?.at)||0)})).filter(b=>b.t);n.cur=Math.min(Math.max(0,Math.round(+o.cur)||0),Math.max(0,n.books.length-1))}
-  if(o.days&&typeof o.days==='object'){n.days={};for(const k in o.days)if(isD(k)){const q=o.days[k],r={};for(const u of RULES){const v=q?.[u.id];if(u.need?Number.isFinite(v)&&v>=0:v===true||v==='x')r[u.id]=v}if(q?.text)r.text=String(q.text);if(q?.opened)r.opened=true;if(q?.seen)r.seen=true;
+  if(Array.isArray(o.train)&&o.train.length===7&&o.train.every(k=>Object.hasOwn(TRAIN,k)))n.train=[...o.train];if(o.sets===2||o.sets===3)n.sets=o.sets;
+  if(o.days&&typeof o.days==='object'){n.days={};for(const k in o.days)if(isD(k)){const q=o.days[k],r={};for(const u of RULES){const v=q?.[u.id];if(u.need?Number.isFinite(v)&&v>=0:v===true||v==='x')r[u.id]=v}if(q?.text)r.text=String(q.text);if(Object.hasOwn(TRAIN,q?.k||''))r.k=q.k;
+    if(q?.l&&typeof q.l==='object')for(const x in q.l)if(EX[x]&&Array.isArray(q.l[x]?.r))(r.l=r.l||{})[x]={w:+q.l[x].w||0,r:q.l[x].r.slice(0,3).map(z=>Math.round(+z)||0)};if(q?.opened)r.opened=true;if(q?.seen)r.seen=true;
     if(isT(q?.up)){r.up=q.up;r.sl=Math.max(0,Math.min(1440,Math.round(+q.sl)||0))}if(q?.wm>0){r.wm=Math.min(600,Math.round(+q.wm));r.wn=String(q.wn||'Workout').slice(0,60)}n.days[k]=r}}
   if(o.weeks&&typeof o.weeks==='object'){n.weeks={};for(const k in o.weeks)if(isD(k))n.weeks[k]={c:String(o.weeks[k]?.c||''),m:[0,1,2].includes(o.weeks[k]?.m)?o.weeks[k].m:null,...(o.weeks[k]?.r?{r:String(o.weeks[k].r).slice(0,2000)}:{})}}
   return n}
@@ -213,7 +235,8 @@ function load(txt){const raw=txt.replace(/[\u201c\u201d\u201e]/g,'"'),n=clean(fi
 function week(){const t=today(),wk=add(t,6-wday(t)),W=S.weeks[wk]||{},from=[add(t,-6),S.start].sort()[1],c=count(),H=hours(from,t);let o=`My 75 day challenge, week to ${nice(t)}\nCount: ${c.n} of 75 (${c.hits} full days, ${c.misses} missed). Wake-up ${S.wake}.\n\n`;
   for(let d=from;d<=t;d=add(d,1))o+=`${nice(d,{weekday:'short',day:'numeric',month:'short'})}: ${full(d)?'full':(d===t?'so far missing ':'missed ')+left(d).map(r=>r.short||r.name).join(', ')}\n`;
   o+=`\nSide hustle ${dur(H.hustle)}, reading ${H.read} pages, workouts ${dur(H.work)}. ${body(from,t)}\n`;for(let d=from;d<=t;d=add(d,1)){const q=day(d);if(q.up||q.wm)o+=`Watch, ${nice(d,{weekday:'short'})}: ${[q.up&&`up ${q.up}, slept ${dur(q.sl||0)}`,q.wm&&`${q.wn} ${dur(q.wm)}`].filter(Boolean).join('; ')}\n`}
-  S.goals.forEach(g=>{if(g.trim())o+=`Goal: ${g}\n`});if(W.m!=null)o+=`My goals this week: ${['slipped','stood still','moved'][W.m]}\n`;if(book())o+=`Reading: ${book().t}, page ${book().at} of ${book().p}\n`;if(W.c)o+=`Change next week: ${W.c}\n`;
+  const lf=[];for(let d=from;d<=t;d=add(d,1))for(const x in day(d).l||{})if(EX[x]&&day(d).l[x].r.some(Boolean))lf.push(`${nice(d,{weekday:'short'})} ${EX[x].n} ${kg(day(d).l[x].w)} kg x ${day(d).l[x].r.filter(Boolean).join(', ')}`);if(lf.length)o+=`Lifts: ${lf.join('; ')}\n`;
+  o+=`Training week: ${S.train.map((k,i)=>`${WD[i]} ${TRAIN[k].n}`).join(', ')}\n`;S.goals.forEach(g=>{if(g.trim())o+=`Goal: ${g}\n`});if(W.m!=null)o+=`My goals this week: ${['slipped','stood still','moved'][W.m]}\n`;if(book())o+=`Reading: ${book().t}, page ${book().at} of ${book().p}\n`;if(W.c)o+=`Change next week: ${W.c}\n`;
   return o+`\nHelp me adjust my plan. Current plan:\n${JSON.stringify({wake:S.wake,blocks:S.blocks.map(({id,...b})=>b)})}`}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch{sheet(head('Copy this')+`<textarea readonly style="min-height:300px">${esc(t)}</textarea>`)}}
 let tt;function toast(m){const e=$('#toast');($('#sheet').open?$('#sheet'):document.body).append(e);e.textContent=m;e.offsetWidth;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2400)}
@@ -221,11 +244,12 @@ let tt;function toast(m){const e=$('#toast');($('#sheet').open?$('#sheet'):docum
 // ---------- taps ----------
 const again=()=>{const o=$('#sheet').open&&editing;draw();if(o)daySheet(editing)};
 const A={
+  train:b=>trainSheet(+b.dataset.i),sets(b){S.sets=S.sets<3?3:2;save();trainSheet(+b.dataset.i)},
   tab:b=>{tab=b.dataset.t;draw();scrollTo(0,0)},setup,close:shut,peek(){shut();peek=true;lock()},unpeek(){peek=false;lock()},
-  rule(b){const r=RULES.find(x=>x.id===b.dataset.r),d=b.dataset.d,on=ok(d,r);
+  rule(b){const r=RULES.find(x=>x.id===b.dataset.r),d=b.dataset.d,on=ok(d,r);if(r.id==='work'&&kind(d)==='rest')return toast('Break day. This one counts by itself.');
     if(S.timer&&S.timer.d===d&&S.timer.r===r.id)stop();
     const was=full(d);if(r.id==='read')read(d,on?-(day(d).read||0):20-(day(d).read||0));else patch(d,{[r.id]:on?(r.need?0:null):r.need||true});again();if(!was&&full(d)&&d===today())toast('Full day. One step up.')},
-  timer(b){const r=b.dataset.r,live=S.timer?.r===r&&S.timer.d===today();stop();if(!live)S.timer={r,d:today(),t:Date.now()};save();again()},
+  timer(b){const r=b.dataset.r,live=S.timer?.r===r&&S.timer.d===today();stop();if(!live)S.timer={r,d:today(),t:Date.now()};save();b.dataset.i?(shut(),draw()):again()},
   pages(b){const d=b.dataset.d;const w=full(d);read(d,5);again();if(!w&&full(d)&&d===today())toast('Full day. One step up.')},
   edit:b=>daySheet(b.dataset.d),seen(b){patch(b.dataset.d,{seen:true});draw()},
   photo(){$('#file').click()},async clip(){try{for(const i of await navigator.clipboard.read()){const t=i.types.find(x=>x.startsWith('image/'));if(t)return addPage(await i.getType(t))}toast('There is no photo to paste. Copy one first.')}catch{toast('Could not paste. Use Add the page.')}},
@@ -244,8 +268,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
   if(f.dataset.f==='book'){const p=Math.round(+v.p),at=Math.round(+v.at)||0;if(!v.t.trim()||!(p>0))return toast('Title and number of pages, please.');const b={t:v.t.trim(),a:v.a.trim(),p,at:Math.max(0,Math.min(p,at))},i=f.dataset.i;if(i==='')S.books.push(b);else{S.books[+i]=b;S.cur=+i}if(S.books.length===1)S.cur=0;save();shut();draw();return}
   if(!formDays.length)return toast('Pick at least one day.');if(!isT(v.s)||!isT(v.e)||mins(v.e)<=mins(v.s))return toast('The end has to be after the start.');
   const id=+f.dataset.id,b={id:id||Math.max(0,...S.blocks.map(x=>x.id))+1,n:v.n.trim()||KINDS[v.k],k:v.k,s:v.s,e:v.e,d:formDays.sort()};S.blocks=id?S.blocks.map(x=>x.id===id?b:x):[...S.blocks,b];save();shut();draw()});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='wk'&&isT(t.value)){S.wake=t.value;save();setup();draw()}if(t.id==='st'&&isD(t.value)){S.start=t.value;save();draw()}});
-document.addEventListener('input',e=>{const w=e.target.dataset.week;if(w){S.weeks[w]=S.weeks[w]||{};S.weeks[w].c=e.target.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='tk'){S.train[+t.dataset.i]=t.value;save();draw();trainSheet(+t.dataset.i)}if(t.id==='wk'&&isT(t.value)){S.wake=t.value;save();setup();draw()}if(t.id==='st'&&isD(t.value)){S.start=t.value;save();draw()}});
+document.addEventListener('input',e=>{const x=e.target.dataset.lift;if(x){const d=today(),l={...day(d).l},v=l[x]?{w:l[x].w,r:[...l[x].r]}:{w:0,r:[]},n=Math.max(0,parseFloat(e.target.value.replace(',','.'))||0);
+    if(e.target.dataset.j===undefined)v.w=Math.min(500,n);else{for(let i=0;i<3;i++)v.r[i]=v.r[i]||0;v.r[+e.target.dataset.j]=Math.min(100,Math.round(n));if(!v.w)v.w=lifts(x,d).w||0}
+    l[x]=v;patch(d,{l});return}
+  const w=e.target.dataset.week;if(w){S.weeks[w]=S.weeks[w]||{};S.weeks[w].c=e.target.value;save()}});
 $('#sheet').addEventListener('close',()=>{editing=null;document.body.append($('#toast'))});
 
 // ---------- notebook photos (kept in the phone's own database) ----------

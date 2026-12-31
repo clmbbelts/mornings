@@ -24,13 +24,13 @@ const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSe
 const dur=m=>{m=Math.round(m);return m<60?`${m} min`:`${m/60|0} h${m%60?` ${m%60} min`:''}`};
 
 // ---------- saved data (stays on this phone) ----------
-const BOOKS=[{t:'Same as Ever',a:'Morgan Housel',p:224,at:0},{t:'The Art of Thinking Clearly',a:'Rolf Dobelli',p:384,at:0},{t:'Shoe Dog',a:'Phil Knight',p:386,at:0}];
-const fresh=()=>({v:3,start:'2027-01-01',wake:'06:30',blocks:[],goals:['','',''],books:BOOKS.map(b=>({...b})),cur:0,days:{},weeks:{},timer:null});
-// version 1 had two workouts a day; they become one. Version 2 had two books that went out again
-const OUT={'The 48 Laws of Power':1,'The White Tiger':2};
+const BOOKS=[{t:'Same as Ever',a:'Morgan Housel',p:224,at:0},{t:'The Art of Thinking Clearly',a:'Rolf Dobelli',p:384,at:0},{t:'Project Hail Mary',a:'Andy Weir',p:476,at:0}];
+const fresh=()=>({v:4,start:'2027-01-01',wake:'06:30',blocks:[],goals:['','',''],books:BOOKS.map(b=>({...b})),cur:0,days:{},weeks:{},timer:null});
+// version 1 had two workouts a day; they become one. Versions 2 and 3 had books that went out again
+const OUT={'The 48 Laws of Power':1,'The White Tiger':2,'Shoe Dog':2};
 const fix=o=>{if(o.blocks)o.blocks=o.blocks.filter(b=>!(!(o.v>=2)&&b.n==='Outside workout'&&b.s==='06:40'&&b.d.length===7)).map(b=>({...b,k:b.k==='in'||b.k==='out'?'work':b.k}));
   for(const k in o.days||{}){const q=o.days[k];if(q&&q.work==null&&(q.in||q.out))q.work=Math.max(q.in||0,q.out||0)}if(o.timer&&!RULES.some(r=>r.id===o.timer.r))o.timer=null;
-  if(Array.isArray(o.books)&&!(o.v>=3))o.books=o.books.map(b=>OUT[b?.t]&&!b.at&&!o.books.some(x=>x?.t===BOOKS[OUT[b.t]].t)?{...BOOKS[OUT[b.t]]}:b);o.v=3;return o};
+  if(Array.isArray(o.books)&&!(o.v>=4))o.books=o.books.map(b=>OUT[b?.t]&&!b.at&&!o.books.some(x=>x?.t===BOOKS[OUT[b.t]].t)?{...BOOKS[OUT[b.t]]}:b);o.v=4;return o};
 let S=fresh();try{S={...S,...fix(JSON.parse(localStorage.getItem(KEY)||'{}'))}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('This phone is not saving. Check private browsing.')}C?.changed()};
 const day=d=>S.days[d]||{};

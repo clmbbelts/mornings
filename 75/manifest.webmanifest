@@ -1,2 +1,2 @@
-{"name":"seventy five","short_name":"75","description":"Six rules, 75 days","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#050507","theme_color":"#050507",
+{"name":"seventy five","short_name":"75","description":"Six rules, 75 days","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f0e9dc","theme_color":"#f0e9dc",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

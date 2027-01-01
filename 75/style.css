@@ -64,6 +64,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}input[type=file]{posit
 #watch .stats b{font-size:76px}
 .lift{padding:16px 0;border-bottom:1px solid var(--line)}.lift>b{display:block;font-weight:650;font-size:18px;letter-spacing:-.02em}.lift .pen{margin-top:8px}
 .sets{display:grid;grid-template-columns:1.3fr repeat(var(--n),1fr);gap:8px}.sets input{text-align:center;padding:12px 4px;margin-top:8px}
+.habits li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.tick{flex:1;display:flex;align-items:center;gap:12px;min-height:56px}.tick b{font-weight:600;line-height:1.25}
+.tick i{flex:none;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%}.tick[aria-pressed=true] i{background:var(--ink);box-shadow:inset 0 0 0 4px var(--paper)}
+.week{flex:none;display:flex;gap:4px;min-height:44px;align-items:center}.week i{width:9px;height:18px;border-radius:2px;background:var(--page)}.week i.on{background:#8d95e0}
+.log .seg button{font-size:13px;padding:0 2px}
+.grid li{display:grid;grid-template-columns:minmax(0,6.6em) repeat(14,minmax(0,1fr));gap:3px;align-items:center;min-height:30px;font-size:14px}.grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid i{height:20px;border-radius:2px;background:var(--page)}.grid .now{box-shadow:inset 0 0 0 1.5px var(--ink)}
 /* count */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}.stats b{display:block;font:400 92px/.9 Six,Impact,sans-serif}.stats span{font-size:14px;color:var(--mute)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-family:var(--book);font-size:20px;font-variant-numeric:tabular-nums;row-gap:3px}.cal small{font:650 13px var(--sans);color:var(--mute);padding-bottom:6px}
